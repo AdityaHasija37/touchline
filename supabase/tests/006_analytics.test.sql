@@ -36,8 +36,10 @@ select set_config('role', 'anon', true);
 select throws_ok($$ select public.track_event('team_created', '11111111-0000-0000-0000-000000000001', '{}') $$, '42501', null, 'anon cannot track');
 
 reset role;
+-- Scoped to this test's own team, so events from teams deleted by other test runs don't count.
+create temp table gone as select analytics_id from public.teams where id = '11111111-0000-0000-0000-000000000001';
 delete from public.teams where id = '11111111-0000-0000-0000-000000000001';
-select is((select count(*)::int from public.analytics_events e where not exists (select 1 from public.teams t where t.analytics_id = e.team_ref) and e.created_at > now() - interval '1 minute'), 1,
+select is((select count(*)::int from public.analytics_events e where e.team_ref in (select analytics_id from gone) and not exists (select 1 from public.teams t where t.analytics_id = e.team_ref)), 1,
   'after team deletion its events remain only under an unlinkable pseudonym');
 
 select * from finish();

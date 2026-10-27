@@ -1,6 +1,14 @@
 # Touchline: a case study
 
-*How I scoped, decided and shipped an MVP for grassroots football captains, and what I still don't know.*
+*How I scoped, decided and shipped an MVP for grassroots football captains, iterated on it twice, and what I still don't know.*
+
+> **The short version.** I bet that the hard part of a captain's week isn't drawing tactics, it's *continuity*: the squad, the lineup, the shape and the message to players all live in different places. I wrote the specs, shipped an MVP in seven evidence-gated phases, then iterated twice. Release 1.1 came from using it myself ("players can see the shape, but not their job"). Release 1.2 came from a full design review ("the features are right, the journey isn't"). It's live with a one-click demo. What I *haven't* done yet is talk to captains, and the [discovery plan](DISCOVERY-PLAN.md) for that is ready.
+>
+> | | Release 1.0 | Release 1.1 | Release 1.2 |
+> |---|---|---|---|
+> | **Question it answered** | Can the whole loop work without other tools? | Does each player know their job? | Can a new captain get to a first briefing fast? |
+> | **Triggered by** | The spec pack | Using the product as a captain and a player | A UX audit of 38 screens |
+> | **Biggest decision** | Publishing freezes a snapshot | Fair minutes is a nudge, not a rule | No WhatsApp deep link, to keep the secret out of third-party URLs |
 
 ## The problem, as a hypothesis
 
@@ -60,9 +68,22 @@ Testing earned its keep again. An end-to-end test caught that an unchanged plan 
 
 How I'll know if it worked: `plan_published` now records counts only (whether a formation was used, how many roles, set-piece jobs and subs) so a pilot can show whether captains actually fill these in (DEC-58). Whether players use *Find me* is something I'll have to ask them. That's a deliberate trade-off for their privacy.
 
+## Iteration 1.2: designing the journey, not more features
+
+After 1.1 the product did a lot, and I'd never looked at it as one experience. So I reviewed it the way a design lead at a large company would: every screen, empty and full, laptop and phone, as a brand-new captain and as a player opening a link. The [UX audit](../design/UX-AUDIT.md) found eight issues, and none of them was a missing feature:
+
+- Opening a team showed a **settings form**, with *Delete team* on it. The one thing a captain cares about, Saturday's match, wasn't there.
+- Nothing told a new captain the **order of work**. Every empty state only explained itself.
+- Players were added **one form at a time**, the biggest fixed cost in getting to a first briefing, when every captain already has the list in a group chat.
+- On a phone, the **Publish button was about 9,500 px down** the plan page.
+
+The fixes were about the path: a team home that leads with the next match and a six-step "get to your first briefing" checklist; *Paste a list* for the whole squad; one plan status (*Draft / Ready / Live*) everywhere; a sticky publish bar on phones; a ready-to-send team-chat message; and a *Find your job* button on the first slide players see.
+
+The decision I'd discuss in an interview is the one I **didn't** ship. A "Send on WhatsApp" button is the obvious growth move, since that's where teams live. But a WhatsApp deep link puts the briefing's secret link inside a third-party URL, and into that service's web logs, which breaks the rule that tokens never appear in URLs or logs. So 1.2 uses the phone's own share sheet, which hands the link straight to the app, plus a copyable message. It's one more tap for the captain, and it keeps the privacy promise intact (DEC-63).
+
 ## What I'd measure
 
-The analytics are deliberately small and privacy-safe: counts and formats only, under a random team id, and never names, notes or links ([PLAN-004 §5](../specs/04_Touchline_Delivery_QA_Plan.md)). That's enough to answer the questions that matter in a pilot:
+The analytics are deliberately small and privacy-safe: counts and formats only, under a random team id, and never names, notes or links ([metrics framework](METRICS.md)). That's enough to answer the questions that matter in a pilot:
 
 - **Activation:** of teams that sign up, how many save a tactic within a week?
 - **Time to first plan:** can a new captain get from sign-up to a published briefing in under ten minutes?
@@ -76,7 +97,7 @@ The PRD sets these as *targets to revise after a baseline*, not as promises.
 I built Touchline as the product owner, with an AI coding agent writing the code. The interesting part wasn't the speed; it was what kept the work honest.
 
 - **Specs before code.** A PRD with acceptance criteria per requirement, a UX blueprint with every screen and state, a technical spec, a QA plan, and a short brief telling the agent how to work: one vertical slice at a time, no claiming a test passed unless it ran, and log any ambiguity rather than guessing.
-- **Phase gates with evidence.** Each of seven phases ended with a written record: the requirements covered, the tests actually run with their results, the bugs found, and screenshots. I decided whether to move on.
+- **Phase gates with evidence.** Each phase (seven for the MVP, one per later release) ended with a written record: the requirements covered, the tests actually run with their results, the bugs found, and screenshots. I decided whether to move on.
 - **Decisions stayed with me.** Where to host, whether sign-up needs email confirmation, how to rate-limit public links, which PDF engine to use, how the demo should work. The agent proposed options with trade-offs, and I chose.
 
 Testing caught real problems along the way, which is exactly why the evidence step mattered. A few examples:
@@ -87,7 +108,7 @@ Testing caught real problems along the way, which is exactly why the evidence st
 
 ## What's still unproven
 
-- **The problem.** No interviews yet. The guide is written ([PLAN-004 §6](../specs/04_Touchline_Delivery_QA_Plan.md)) and these are the next step.
+- **The problem.** No interviews yet. The guide is written ([discovery plan](DISCOVERY-PLAN.md)) and these are the next step.
 - **The value.** No pilot. The PRD's launch gate asks for three captains completing the task unassisted, and that hasn't happened.
 - **Real devices.** Tested in desktop and phone-sized browsers, not on actual phones and tablets.
 - **Security.** Extensive automated isolation tests, but no independent review.
@@ -96,7 +117,7 @@ The [release assessment](../RELEASE-ASSESSMENT.md) is blunt about all of this. M
 
 ## What's next
 
-1. Five conversations with captains, using the discovery guide, before building anything else.
+1. Five conversations with captains, using the [discovery plan](DISCOVERY-PLAN.md), before building anything else. Its kill criteria are written down in advance.
 2. A three-to-five team pilot, measured with the events above.
 3. Show pilot players the 1.1 briefing and ask one question: "What's your job on Saturday?" If they can answer in ten seconds, Find me is doing its job.
-4. Depending on what we learn, the next bets are availability ("who can play Saturday?") and a second coach role. Both were deliberately cut from the MVP.
+4. Depending on what we learn, the next bets are season-long minutes, availability ("who can play Saturday?") and a co-coach role, each gated on a signal in the [roadmap](ROADMAP.md).

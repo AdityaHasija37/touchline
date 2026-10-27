@@ -122,7 +122,7 @@ test("PLAN-01: objective, ordered sections with tactics, notes, private notes an
   const teamId = await teamWithSquad(page, "plan");
   await createTactic(page, teamId, "High press", "2-3-1");
   const matchId = await createFixture(page, teamId, "City");
-  await expect(page.getByText("No sections yet")).toBeVisible();
+  await expect(page.getByText("No sections yet", { exact: true })).toBeVisible();
 
   await page.getByLabel("Match objective").fill("Press their keeper on every goal kick");
   await page.getByLabel("Match objective").press("Enter");
@@ -238,7 +238,7 @@ test("deleting a team that has fixtures and lineups works (regression)", async (
   await createFixture(page, teamId, "Doomed FC");
   await page.getByRole("button", { name: `Start ${SQUAD[0]}` }).click();
   await waitLineupSaved(page);
-  await page.goto(`/app/teams/${teamId}`);
+  await page.goto(`/app/teams/${teamId}/settings`);
   await page.getByRole("button", { name: "Delete team…" }).click();
   await page.getByRole("dialog").getByLabel(/Type .* to confirm/).fill("teamdel Rovers");
   await page.getByRole("dialog").getByRole("button", { name: "Delete team permanently" }).click();

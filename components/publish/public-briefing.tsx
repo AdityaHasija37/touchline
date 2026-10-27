@@ -5,6 +5,7 @@ import { Download } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { Viewer } from "@/components/slides/viewer";
 import { FindMe } from "./find-me";
+import { KickoffCountdown } from "@/components/app/kickoff-countdown";
 import { buildSlides } from "@/lib/domain/slides";
 import type { Snapshot } from "@/lib/domain/snapshot";
 
@@ -64,6 +65,7 @@ export function PublicBriefing() {
 
 function Briefing({ snapshot: s }: { snapshot: Snapshot }) {
   const [me, setMe] = useState<string | undefined>();
+  const [finding, setFinding] = useState(false);
   const slides = buildSlides(s);
   const name = [...s.lineup.starters, ...s.lineup.bench].find((p) => p.key === me)?.name;
   // Snapshots published before player keys existed can't support Find me.
@@ -75,6 +77,21 @@ function Briefing({ snapshot: s }: { snapshot: Snapshot }) {
       format={s.match.format}
       me={me}
       matchLabel={`${s.team.name} vs ${s.match.opponent}`}
+      titleExtra={
+        // UX-07: a player's first question is "what do I do?", so answer it on the first screen.
+        <div className="mt-[3cqw] flex flex-wrap items-center gap-[3cqw] @2xl:mt-[1.5cqw] @2xl:gap-[1.5cqw]">
+          {canFind && (
+            <button
+              type="button"
+              onClick={() => setFinding(true)}
+              className="inline-flex items-center gap-2 rounded-full bg-zinc-900 px-[5cqw] py-[2.6cqw] text-[4.2cqw] font-semibold text-white hover:bg-zinc-700 focus-visible:ring-3 focus-visible:ring-emerald-400 focus-visible:outline-none @2xl:px-[2cqw] @2xl:py-[1cqw] @2xl:text-[1.6cqw]"
+            >
+              Find your job <span aria-hidden>→</span>
+            </button>
+          )}
+          <KickoffCountdown kickoffAt={s.match.kickoffAt} className="text-[4cqw] font-semibold text-emerald-700 @2xl:text-[1.5cqw]" />
+        </div>
+      }
       banner={
         <>
           <p className="sr-only">Read-only matchday briefing.</p>
@@ -90,7 +107,7 @@ function Briefing({ snapshot: s }: { snapshot: Snapshot }) {
       }
       actions={
         <>
-          {canFind && <FindMe snapshot={s} slides={slides} onHighlight={setMe} />}
+          {canFind && <FindMe snapshot={s} slides={slides} onHighlight={setMe} open={finding} onOpenChange={setFinding} />}
           <DownloadPdf />
         </>
       }

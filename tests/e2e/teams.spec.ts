@@ -14,7 +14,7 @@ test.describe("TEAM-01 / TEAM-02 team and squad", () => {
     await expect(page.getByText("Team name needs at least 2 characters.")).toBeVisible();
 
     await createTeam(page, "Sunday Rovers", "7v7");
-    await expect(page.getByText("Add your first player to start building a lineup.")).toBeVisible();
+    await expect(page.getByText("Paste your whole squad from a group chat or spreadsheet, or add players one at a time.")).toBeVisible();
     await page.getByRole("button", { name: "Add player" }).click();
 
     for (const [i, name] of SEVEN.entries()) {
@@ -65,7 +65,7 @@ test.describe("TEAM-01 / TEAM-02 team and squad", () => {
   test("owner edits then deletes a team after typing its name", async ({ page }) => {
     await signIn(page, await createConfirmedUser("delete"));
     const teamId = await createTeam(page, "Temp Eleven", "11v11");
-    await page.goto(`/app/teams/${teamId}`);
+    await page.goto(`/app/teams/${teamId}/settings`);
     await page.getByLabel("Team name").fill("Temp Eleven FC");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Team details saved.")).toBeVisible();

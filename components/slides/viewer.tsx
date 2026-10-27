@@ -20,7 +20,9 @@ export function Viewer({
   actions,
   format,
   me,
+  titleExtra,
 }: {
+  titleExtra?: React.ReactNode;
   format?: MatchFormat;
   /** "Find me": highlight this player key on every slide. */
   me?: string;
@@ -111,7 +113,7 @@ export function Viewer({
           aria-label={`Slide ${index + 1} of ${slides.length}: ${slideLabel(slide)}`}
           className="h-full w-full overflow-hidden rounded-lg shadow-2xl md:aspect-video md:h-auto md:w-[min(100cqw,calc(100cqh*16/9))]"
         >
-          <SlideView key={slide.id} slide={slide} teamColor={teamColor} format={format} me={me} focusable className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200" />
+          <SlideView key={slide.id} slide={slide} teamColor={teamColor} format={format} me={me} extra={slide.kind === "title" ? titleExtra : undefined} focusable className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200" />
         </section>
         <p className="sr-only" aria-live="polite">
           Slide {index + 1} of {slides.length}: {slideLabel(slide)}

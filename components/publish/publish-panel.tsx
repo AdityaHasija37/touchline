@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { AlertTriangle, CheckCircle2, Copy, Download, Link2Off, MonitorPlay, RefreshCw, Send, ShieldAlert, XCircle } from "lucide-react";
+import { useState, useSyncExternalStore, useTransition } from "react";
+import { AlertTriangle, CheckCircle2, Copy, Download, Link2Off, MessageSquareText, MonitorPlay, RefreshCw, Send, Share2, ShieldAlert, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { LocalTime } from "@/components/app/local-time";
 import { slideLabel } from "@/components/slides/slide-view";
@@ -43,7 +43,7 @@ export function PublishPanel(p: Props) {
       const res = await publishPlan(p.planId);
       if (res.status === "published") {
         setLink(res.url);
-        toast.success("Published. Copy the link and share it with your players.");
+        toast.success("Published. Share the link with your players.");
       } else if (res.status === "republished") toast.success("Briefing updated. Players with the link now see this version.");
       else if (res.status === "blocked") toast.error(res.reasons[0]);
       else toast.error(res.message);
@@ -70,13 +70,29 @@ export function PublishPanel(p: Props) {
       router.refresh();
     });
 
-  const copy = async () => {
-    if (!link) return;
+  // UX-06: captains share in group chats, so offer a ready-to-send message and the phone's share
+  // sheet. The link goes straight to the chosen app; we never build a third-party URL containing it.
+  const message = link ? `Here's our briefing for the game ${p.title} on ${p.kickoffLabel}. Open it and tap "Find me" to see your job: ${link}` : "";
+  const canShare = useSyncExternalStore(
+    () => () => {},
+    () => typeof navigator.share === "function",
+    () => false,
+  );
+
+  const copy = async (text: string, done: string) => {
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(link);
-      toast.success("Link copied.");
+      await navigator.clipboard.writeText(text);
+      toast.success(done);
     } catch {
       toast.error("Couldn't copy automatically. Select the link and copy it.");
+    }
+  };
+  const share = async () => {
+    try {
+      await navigator.share({ title: `Briefing: ${p.title}`, text: message });
+    } catch {
+      // Closing the share sheet is not an error.
     }
   };
 
@@ -173,9 +189,20 @@ export function PublishPanel(p: Props) {
                   Share this link
                 </label>
                 <input id="share-link" readOnly value={link} onFocus={(e) => e.currentTarget.select()} className="h-8 w-full rounded-md border bg-background px-2 font-mono text-xs" />
-                <Button size="sm" onClick={copy}>
-                  <Copy aria-hidden /> Copy link
+                {canShare && (
+                  <Button size="sm" onClick={share}>
+                    <Share2 aria-hidden /> Share…
+                  </Button>
+                )}
+                <Button size="sm" variant={canShare ? "outline" : "default"} onClick={() => copy(message, "Message copied. Paste it into your team chat.")}>
+                  <MessageSquareText aria-hidden /> Copy message for the team chat
                 </Button>
+                <Button size="sm" variant="outline" onClick={() => copy(link, "Link copied.")}>
+                  <Copy aria-hidden /> Copy link only
+                </Button>
+                <p className="rounded-md bg-background/70 px-2 py-1.5 text-xs text-muted-foreground" data-testid="share-message">
+                  {message}
+                </p>
                 <p className="text-xs text-accent-foreground">
                   For your security we only show this link now. If you lose it, create a new one below.
                 </p>

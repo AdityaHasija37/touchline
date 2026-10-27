@@ -12,6 +12,7 @@ export function TeamNav({ teamId }: { teamId: string }) {
     { href: `${base}/squad`, label: "Squad" },
     { href: `${base}/tactics`, label: "Tactics" },
     { href: `${base}/matches`, label: "Matches" },
+    { href: `${base}/settings`, label: "Settings" },
   ];
   return (
     <nav aria-label="Team sections" className="-mx-4 mb-6 overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">

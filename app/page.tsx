@@ -14,6 +14,28 @@ const STEPS = [
   { icon: Link2, title: "Briefing", body: "Publish a frozen briefing. Each player taps Find me to see their own job, or you print the PDF." },
 ];
 
+const FEATURES = [
+  {
+    src: "/landing/pitch.jpg",
+    alt: "The lineup on a 2-3-1 pitch, each player ringed by how well they fit the slot, with a role and duty for each starter",
+    title: "Squad on the pitch",
+    body: "Pick a formation and players land in the slot that suits them. Give each one a role, a duty and a one-line instruction.",
+  },
+  {
+    src: "/landing/findme-card.jpg",
+    alt: "A phone showing a player's Find me card: position, role, set pieces, sub times and planned minutes",
+    title: "Find me",
+    body: "Players open the link, pick their name and see only their part: position, role, set pieces, when they come on or off.",
+  },
+  {
+    src: "/landing/subs-phone.jpg",
+    alt: "The sub plan slide: substitutions by minute and a bar of planned minutes for every player",
+    title: "A fair sub plan",
+    body: "Plan subs by the minute and see everyone's planned minutes, with a nudge when someone would get less than half a game.",
+    dark: true,
+  },
+];
+
 export default async function Home({ searchParams }: PageProps<"/">) {
   const { demo } = await searchParams;
   const showDemo = demoEnabled();
@@ -64,8 +86,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               className="rounded-xl border shadow-xl"
             />
             <Image
-              src="/landing/phone.jpg"
-              alt="A player's phone showing the starting lineup slide"
+              src="/landing/phone-lineup.jpg"
+              alt="A player's phone showing the starting lineup on a pitch, with their own marker highlighted"
               width={739}
               height={1600}
               className="absolute -bottom-8 -left-4 hidden w-32 rounded-xl border-4 border-zinc-900 shadow-2xl sm:block lg:-left-10 lg:w-40"
@@ -94,19 +116,29 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </div>
         </section>
 
-        <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
-          <figure className="grid content-start gap-3">
-            <Image src="/landing/plan.jpg" alt="The match plan screen with lineup, ordered briefing sections and a publishing checklist" width={1600} height={1493} className="rounded-xl border shadow-sm" />
-            <figcaption className="text-sm text-muted-foreground">
-              The plan won&apos;t publish until the lineup is complete, and private notes never leave your screen.
-            </figcaption>
-          </figure>
-          <figure className="grid content-start gap-3">
-            <Image src="/landing/briefing.jpg" alt="A published briefing slide showing the tactic board and coaching notes" width={1600} height={900} className="rounded-xl border shadow-sm" />
-            <figcaption className="text-sm text-muted-foreground">
-              Players get a read-only briefing: no app, no account. You can switch the link off at any time.
-            </figcaption>
-          </figure>
+        <section aria-labelledby="features-heading" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+          <h2 id="features-heading" className="text-2xl font-semibold tracking-tight">
+            Every player knows their job
+          </h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">
+            Borrowed from Football Manager and EA FC, cut down to what a Sunday side needs on the way to the pitch.
+          </p>
+          <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map((f) => (
+              <figure key={f.title} className="grid content-start gap-3">
+                <div className={`relative aspect-[4/5] overflow-hidden rounded-xl border shadow-sm ${f.dark ? "bg-zinc-950" : "bg-card"}`}>
+                  <Image src={f.src} alt={f.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className={f.dark ? "object-contain p-3" : "object-cover object-top"} />
+                </div>
+                <figcaption>
+                  <span className="block font-semibold">{f.title}</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">{f.body}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="mt-8 text-sm text-muted-foreground">
+            The plan won&apos;t publish until the lineup is complete, private notes never leave your screen, and you can switch a player link off at any time.
+          </p>
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">

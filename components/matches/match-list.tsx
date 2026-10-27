@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { CalendarPlus, MapPin } from "lucide-react";
 import { EmptyState } from "@/components/app/empty-state";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { createMatch } from "@/app/(app)/app/matches/actions";
 import type { MatchSummary } from "@/lib/db/matches";
+import { planStatus } from "@/lib/domain/plan-status";
 import { MatchForm } from "./match-form";
+import { PlanStatusChip } from "./plan-status-chip";
 
 export function MatchList({ teamId, upcoming, past }: { teamId: string; upcoming: MatchSummary[]; past: MatchSummary[] }) {
   const [creating, setCreating] = useState(false);
@@ -66,7 +67,7 @@ function FixtureGroup({ title, matches, empty }: { title: string; matches: Match
       ) : (
         <ul className="grid gap-3" aria-label={`${title} fixtures`}>
           {matches.map((m) => {
-            const full = m.starters === m.format;
+            const status = planStatus({ format: m.format, starters: m.starters, includedSections: m.includedSections, live: m.live });
             return (
               <li key={m.id} className="min-w-0">
                 <Link
@@ -82,9 +83,7 @@ function FixtureGroup({ title, matches, empty }: { title: string; matches: Match
                       </p>
                     )}
                   </div>
-                  <Badge variant={full ? "default" : "secondary"} className="self-start sm:self-center">
-                    {full ? "Lineup complete" : `${m.starters}/${m.format} starters`}
-                  </Badge>
+                  <PlanStatusChip status={status} showDetail={status.kind === "draft"} className="self-start sm:self-center" />
                 </Link>
               </li>
             );

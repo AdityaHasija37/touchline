@@ -21,7 +21,9 @@ import type { LineupEntry, SectionType } from "@/lib/validation/match";
 import { DEFAULT_MATCH_LENGTH } from "@/lib/domain/minutes";
 import { positionFit } from "@/lib/domain/roles";
 import type { SubPlan } from "@/lib/validation/match";
+import { planStatus } from "@/lib/domain/plan-status";
 import { LineupPanel } from "./lineup-panel";
+import { PlanStatusChip } from "./plan-status-chip";
 import { SetPiecesPanel } from "./set-pieces-panel";
 import { SubPlanPanel, subPlanHealth } from "./sub-plan-panel";
 import { MatchForm } from "./match-form";
@@ -81,6 +83,13 @@ export function PlanEditor({
     shortMinutes: subPlan.subs.length ? subHealth.short.length : 0,
   });
   const blocking = readiness.items.filter((i) => i.level === "blocking");
+  const warnings = readiness.items.filter((i) => i.level === "warning");
+  const status = planStatus({
+    format: match.format,
+    starters: lineup.filter((e) => e.role === "starter").length,
+    includedSections: sections.filter((s) => s.includeInBriefing).length,
+    live: Boolean(plan.publishedAt),
+  });
 
   const add = (type: SectionType, tacticId?: string) =>
     startTransition(async () => {
@@ -94,7 +103,7 @@ export function PlanEditor({
 
   return (
     // Grid children get min-w-0 so long names truncate instead of widening the page.
-    <div className="grid gap-6 [&>*]:min-w-0">
+    <div className="grid gap-6 pb-20 lg:pb-0 [&>*]:min-w-0">
       <header>
         <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <Link href={`/app/teams/${team.id}`} className="hover:underline">
@@ -126,7 +135,16 @@ export function PlanEditor({
             </Button>
           </div>
         </div>
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">Draft · private to you</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <PlanStatusChip status={status} showDetail />
+          {status.kind === "live" ? (
+            <Link href={`/app/plans/${plan.id}/publish`} className="text-xs text-primary underline-offset-4 hover:underline">
+              Edits stay private until you republish
+            </Link>
+          ) : (
+            <span className="text-xs text-muted-foreground">Private to you until you publish</span>
+          )}
+        </div>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)_17rem]">
@@ -167,7 +185,7 @@ export function PlanEditor({
           </div>
         </div>
 
-        <aside aria-labelledby="ready-heading" className="grid min-w-0 content-start gap-4">
+        <aside aria-labelledby="ready-heading" className="grid min-w-0 content-start gap-4 lg:sticky lg:top-6 lg:self-start">
           <section className="rounded-2xl border bg-card p-4">
             <h2 id="ready-heading" className="mb-3 font-semibold">
               Ready to publish?
@@ -198,6 +216,27 @@ export function PlanEditor({
             <p>Plans are private. Players only ever see sections you include, never private notes or your full squad list.</p>
           </section>
         </aside>
+      </div>
+
+      {/* UX-04: on phones the checklist sits far below the fold, so keep its verdict and the next step in reach. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden" data-testid="plan-action-bar">
+        <div className="mx-auto flex max-w-6xl items-center gap-3">
+          <p className="min-w-0 flex-1 text-sm">
+            {blocking.length ? (
+              <a href="#ready-heading" className="font-medium text-destructive underline-offset-4 hover:underline">
+                {blocking.length} thing{blocking.length === 1 ? "" : "s"} to fix before publishing
+              </a>
+            ) : (
+              <span className="font-medium">
+                {status.kind === "live" ? "Briefing live" : "Ready to publish"}
+                {warnings.length > 0 && <span className="font-normal text-muted-foreground"> · {warnings.length} to check</span>}
+              </span>
+            )}
+          </p>
+          <Link href={`/app/plans/${plan.id}/publish`} className={buttonVariants({ size: "sm" })}>
+            Preview &amp; publish
+          </Link>
+        </div>
       </div>
 
       <Dialog open={editing} onOpenChange={setEditing}>

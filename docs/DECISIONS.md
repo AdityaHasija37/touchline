@@ -1,5 +1,19 @@
 # Decision Register
 
+> **Start here: ten decisions worth reading.** If you only read a handful, read these. Each one changed what the product does, not just how it's built.
+> | | Decision | The trade-off |
+> |---|---|---|
+> | DEC-38 | Share token in the URL fragment, sent by POST | Slightly odd links, but tokens never reach server or CDN logs |
+> | D-05 / PRES-02 | Private notes beside public ones, published by allowlist | More UI on every section; impossible to leak a note by mistake |
+> | ADR-03 | Publishing freezes a snapshot | "Unpublished changes" friction; players never see a plan change silently |
+> | DEC-48 | Demo = private sandbox per visitor, not a shared login | Server cost and cleanup; no visitor ever sees another's mess |
+> | DEC-49 | Fixed FM-style roles + free-text instruction | Less flexible than free text; consistent words players recognise |
+> | DEC-53 | Players are `p1…` keys in published briefings | Extra mapping; no internal ids ever published |
+> | DEC-54 | Fair minutes is a nudge, not a rule | Some unfair plans get published; the captain decides |
+> | DEC-55 | Find me records nothing | Can't measure its use; players aren't tracked |
+> | DEC-56 | New features never block publishing | Imperfect briefings go out; captains are never stuck |
+> | DEC-63 | No WhatsApp deep link | One more tap for captains; the secret stays out of third-party URLs |
+
 The brief says: prefer the documented default, log ambiguity here, and don't build conflicting behaviours side by side.
 Status values: **Adopted** (a spec default or an owner decision), **Proposed** (my default, open to change), **Open** (needs an owner answer before the phase it blocks).
 
@@ -12,7 +26,7 @@ Status values: **Adopted** (a spec default or an owner decision), **Proposed** (
 | D-03 | Single owner per team in MVP | PRD §8, ADR-04 |
 | D-04 | No animations; sequences are separate boards | PRD §8 |
 | D-05 | Private notes allowed; each section must be explicitly included before publish | PRD §8 |
-| DEC-01 | Repo at `~/code/touchline`; specs copied to `docs/specs/` | Owner, 19 Oct 2026 |
+| DEC-01 | Repo at `~/code/touchline`; specs copied to `docs/specs/` (now `docs/archive/spec-pack/`; repo later moved to `~/Desktop/touchline`) | Owner, 19 Oct 2026 |
 | DEC-02 | Local Supabase (Docker) for dev and tests; hosted free project only at deploy | Owner, 19 Oct 2026 |
 | DEC-03 | Deploy target is Vercel + Supabase cloud, never automatic | Owner, 19 Oct 2026 |
 | DEC-04 | Visual direction: light neutral UI, grass-green primary, dark high-contrast presenter (UX S09) | Owner, 19 Oct 2026 |
@@ -74,6 +88,14 @@ Status values: **Adopted** (a spec default or an owner decision), **Proposed** (
 | DEC-56 | Do 1.1 features gate publishing? (D-08) | No. Out-of-position starters, broken subs and short minutes are checklist warnings; invalid subs and set-piece jobs held by benched players are left out of the briefing | Keeps the MVP's publish rules intact; extra detail should never stop a captain sending the plan |
 | DEC-57 | Draft-vs-published comparison | The snapshot fingerprint now sorts object keys before comparing | Bug found by E2E: Postgres `jsonb` reorders keys, so the new `markerRefs` record made an unchanged plan look edited |
 | DEC-58 | Measuring 1.1 adoption | `plan_published` also carries counts only: `has_formation`, `roles_count`, `set_piece_jobs`, `subs_count` (allowlist extended in migration 0009) | Tells us whether captains use the new detail, without recording any of its content |
+| DEC-59 | What the team page is for (UX-01) | The team overview becomes the team's home: next match, plan status and one next action. Team details and deletion move to a **Settings** tab | The most-visited page answered the least-asked question, and put a destructive action on the landing page |
+| DEC-60 | Setup checklist (UX-02) | Six fixed steps from "create team" to "publish a briefing", computed from live data (no stored progress, nothing to dismiss); the next step is marked `aria-current="step"`; the card disappears when all are done | Activation (G3) needs a visible path; deriving it from data means it can never be wrong or stale |
+| DEC-61 | Paste a squad (UX-03) | Free-order line parser (number, name, position words in any order; list numbering ignored); preview before saving; the same Zod rules as single adds; one insert for the batch (all or nothing); at most 40 per paste | The biggest fixed cost in time to first briefing; captains already have the list in another app |
+| DEC-62 | One plan status (UX-05) | `planStatus()`: *Draft* (with what's missing), *Ready to publish* (full lineup and at least one included section) or *Briefing live*, shown by one chip on every screen | Status was missing or inconsistent. Known simplification: "Ready" on lists doesn't re-check section-level blockers (e.g. a board with its tactic deleted); the plan page's checklist and the server still do |
+| DEC-63 | Sharing (UX-06) | Native share sheet where available, plus a ready-to-send team-chat message and "copy link only". **No WhatsApp deep link** | A `wa.me/?text=` link would put the secret token in a third-party URL and its logs, breaking DEC-38. The share sheet hands it straight to the app |
+| DEC-64 | Keeping publish in reach (UX-04) | Sticky checklist rail on desktop; on phones a sticky bottom bar with the verdict (linking to the blocking list) and the button | On a phone the button sat about 9,500 px down the page |
+| DEC-65 | Player first open (UX-07) | The title slide shows *Find your job →* (it opens Find me) and a kickoff countdown rendered after mount | A player's only question is "what do I do?"; client-only rendering avoids server/phone clock mismatches |
+| DEC-66 | Reproducible visuals | Landing, README and audit images come from scripted captures of a fresh demo sandbox (`scripts/capture-*.mjs`), with Next's dev badge disabled | Visuals that can be regenerated stay current; hand-made screenshots drift (UX-08) |
 | DEC-13 | Board format vs. team format | Each tactic stores its own `format`. Changing the team format warns and needs explicit conversion for drafts, and never touches snapshots | PRD §6 |
 
 ## Open (blocking a later phase)
@@ -87,6 +109,7 @@ Status values: **Adopted** (a spec default or an owner decision), **Proposed** (
 | Date | Change |
 |---|---|
 | 19 Oct 2026 | Register created at M0 |
+| 27 Oct 2026 | Release 1.2 (first-run journey, from the UX audit): DEC-59 to DEC-66. Specs moved to `docs/archive/spec-pack/`; PRD rewritten as v2.0 (`docs/product/PRD.md`) |
 | 20 Oct 2026 | Release 1.1 (matchday detail): DEC-49 to DEC-58; D-06 to D-08 added to PRD-001 §8 |
 | 20 Oct 2026 | Portfolio release: DEC-48 (demo sandboxes) |
 | 20 Oct 2026 | Phase 6: DEC-44 to DEC-47; Q-03 and Q-05 resolved |

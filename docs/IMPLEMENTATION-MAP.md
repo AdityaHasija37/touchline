@@ -1,6 +1,6 @@
 # Touchline: Implementation Map (M0)
 
-Source specs: `docs/specs/` (PRD-001 > UX-002 > TECH-003 > PLAN-004 when they disagree).
+Source specs: `docs/specs/` (now archived at `docs/archive/spec-pack/`; current docs in `docs/README.md`) (PRD-001 > UX-002 > TECH-003 > PLAN-004 when they disagree).
 Ambiguities and choices are logged in [`DECISIONS.md`](./DECISIONS.md). Nothing here claims user research, deployment or test results that haven't happened.
 
 ## 1. Stack (pinned 19 Oct 2026)

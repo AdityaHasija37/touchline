@@ -13,8 +13,19 @@ import { SET_PIECE_LABELS } from "@/lib/validation/match";
  * like an FM player-instructions card. Everything comes from the snapshot already on screen;
  * nothing is sent to the server, and players are identified only by per-briefing keys.
  */
-export function FindMe({ snapshot, slides, onHighlight }: { snapshot: Snapshot; slides: SlideSpec[]; onHighlight: (key: string | undefined) => void }) {
-  const [open, setOpen] = useState(false);
+export function FindMe({
+  snapshot,
+  slides,
+  onHighlight,
+  open,
+  onOpenChange: setOpen,
+}: {
+  snapshot: Snapshot;
+  slides: SlideSpec[];
+  onHighlight: (key: string | undefined) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [key, setKey] = useState("");
   const people = [...snapshot.lineup.starters, ...snapshot.lineup.bench].filter((p) => p.key);
   const card = key ? playerCard(snapshot, key) : null;

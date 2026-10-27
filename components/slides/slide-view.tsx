@@ -15,8 +15,11 @@ export function SlideView({
   format = 11,
   me,
   focusable = false,
+  extra,
   className,
 }: {
+  /** Shown on the title slide only, e.g. the public briefing's "Find your job" prompt. */
+  extra?: React.ReactNode;
   /** In the viewer a slide may scroll on small screens, so it must be reachable by keyboard. */
   focusable?: boolean;
   slide: SlideSpec;
@@ -31,7 +34,7 @@ export function SlideView({
       tabIndex={focusable ? 0 : undefined}
       className={cn("@container h-full w-full overflow-y-auto bg-white text-zinc-900 focus-visible:outline-3 focus-visible:outline-emerald-400", className)}
     >
-      <div className="flex min-h-full flex-col p-[5cqw] @2xl:p-[4cqw]">{body(slide, teamColor, format, me)}</div>
+      <div className="flex min-h-full flex-col p-[5cqw] @2xl:p-[4cqw]">{body(slide, teamColor, format, me, extra)}</div>
     </div>
   );
 }
@@ -45,7 +48,7 @@ function Heading({ children, eyebrow }: { children: React.ReactNode; eyebrow?: s
   );
 }
 
-function body(slide: SlideSpec, teamColor: string, format: MatchFormat, me?: string) {
+function body(slide: SlideSpec, teamColor: string, format: MatchFormat, me?: string, extra?: React.ReactNode) {
   switch (slide.kind) {
     case "title":
       return (
@@ -63,6 +66,7 @@ function body(slide: SlideSpec, teamColor: string, format: MatchFormat, me?: str
               <p className="text-[5.4cqw] font-semibold text-balance @2xl:text-[2.6cqw]">{slide.objective}</p>
             </div>
           )}
+          {extra}
         </div>
       );
     case "lineup": {

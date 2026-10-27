@@ -11,6 +11,7 @@ import { addPlayer, setPlayerArchived, updatePlayer } from "@/app/(app)/app/team
 import type { Player } from "@/lib/db/teams";
 import type { MatchFormat } from "@/lib/domain/format";
 import { POSITION_LABELS } from "@/lib/validation/player";
+import { PasteSquad } from "./paste-squad";
 import { PlayerForm } from "./player-form";
 
 export function SquadManager({ teamId, matchFormat, players }: { teamId: string; matchFormat: MatchFormat; players: Player[] }) {
@@ -53,11 +54,14 @@ export function SquadManager({ teamId, matchFormat, players }: { teamId: string;
       <EmptyState
         icon={<UserPlus className="size-10" aria-hidden />}
         title="No players yet"
-        description="Add your first player to start building a lineup."
+        description="Paste your whole squad from a group chat or spreadsheet, or add players one at a time."
         action={
-          <Button size="lg" onClick={() => setAdding(true)}>
-            <UserPlus aria-hidden /> Add player
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <PasteSquad teamId={teamId} variant="default" size="lg" />
+            <Button size="lg" variant="outline" onClick={() => setAdding(true)}>
+              <UserPlus aria-hidden /> Add player
+            </Button>
+          </div>
         }
       />
     );
@@ -71,9 +75,12 @@ export function SquadManager({ teamId, matchFormat, players }: { teamId: string;
           {active.length < matchFormat && ` · ${matchFormat - active.length} short of a full ${matchFormat}`}
         </p>
         {!adding && (
-          <Button onClick={() => setAdding(true)}>
-            <UserPlus aria-hidden /> Add player
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <PasteSquad teamId={teamId} />
+            <Button onClick={() => setAdding(true)}>
+              <UserPlus aria-hidden /> Add player
+            </Button>
+          </div>
         )}
       </div>
 

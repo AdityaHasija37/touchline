@@ -2,12 +2,13 @@
 
 Match preparation for grassroots football captains. Roster → fixture → lineup → tactics boards → a frozen matchday briefing players can open on their phones.
 
-> Status: **in development, MVP feature-complete (Phase 6); not deployed**. No user research, pilot results or deployment exist yet. Specs are proposals (v0.9).
+> Status: **release 1.2, deployed** at https://touchline-olive-six.vercel.app. No user research or pilot results exist yet.
 
 ## Docs
-- `specs/`: PRD-001, UX-002, TECH-003, PLAN-004 and the build brief (original .docx plus Markdown versions)
-- `IMPLEMENTATION-MAP.md`: routes, data contracts, security model, migrations, backlog
-- `DECISIONS.md`: decision register and open questions
+- [`docs/README.md`](README.md): the documentation hub (product, design, engineering)
+- [`engineering/ARCHITECTURE.md`](engineering/ARCHITECTURE.md) and [`engineering/QUALITY.md`](engineering/QUALITY.md): how it's built and tested
+- [`DECISIONS.md`](DECISIONS.md): decision register
+- [`archive/spec-pack/`](archive/spec-pack/): the original specs (history)
 
 ## Prerequisites
 Node 22+, Docker Desktop (for local Supabase).

@@ -9,6 +9,7 @@ import { fieldErrorsOf, type ActionState } from "@/lib/validation/form";
 import { playerSchema } from "@/lib/validation/player";
 import { teamSchema } from "@/lib/validation/team";
 import { track } from "@/lib/analytics/track";
+import { MAX_PASTE } from "@/lib/domain/squad-paste";
 
 const uuid = z.uuid();
 const NOT_FOUND: ActionState = { status: "error", message: "That item no longer exists or you don't have access." };
@@ -105,6 +106,25 @@ export async function addPlayer(teamId: string, _prev: ActionState, fd: FormData
   await track("player_added", teamId, {});
   revalidatePath(`/app/teams/${teamId}`, "layout");
   return { status: "success", message: `${parsed.data.name} added to the squad.` };
+}
+
+/** Paste a squad list (UX-03): validates every row with the same rules as one-by-one adding. */
+export async function addPlayers(teamId: string, rows: unknown): Promise<ActionState> {
+  await requireUser();
+  if (!uuid.safeParse(teamId).success) return NOT_FOUND;
+  const parsed = z.array(playerSchema).min(1, "Nothing to add.").max(MAX_PASTE, `Add at most ${MAX_PASTE} players at a time.`).safeParse(rows);
+  if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("players").insert(
+    parsed.data.map((p) => ({ team_id: teamId, name: p.name, shirt_number: p.shirtNumber, preferred_positions: p.preferredPositions })),
+  );
+  if (error) return error.code === "42501" ? NOT_FOUND : { status: "error", message: "Couldn't add the players. Nothing was saved; try again." };
+
+  for (let i = 0; i < parsed.data.length; i++) await track("player_added", teamId, {});
+  revalidatePath(`/app/teams/${teamId}`, "layout");
+  const n = parsed.data.length;
+  return { status: "success", message: `${n} player${n === 1 ? "" : "s"} added to the squad.` };
 }
 
 export async function updatePlayer(playerId: string, _prev: ActionState, fd: FormData): Promise<ActionState> {

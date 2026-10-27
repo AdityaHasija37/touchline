@@ -1,6 +1,6 @@
 # Requirements traceability matrix
 
-Generated at the Phase 6 release check (20 Oct 2026) and updated for release 1.1 the same day. Status reflects tests **actually run**; see `docs/evidence/PHASE-6.md` and `docs/evidence/PHASE-7.md` for the commands and exit codes.
+Generated at the Phase 6 release check (20 Oct 2026); updated for release 1.1 (20 Oct) and release 1.2 (27 Oct). Requirement IDs follow [PRD v2.0](product/PRD.md). Status reflects tests **actually run**; see `docs/evidence/PHASE-6.md`, `PHASE-7.md` and `PHASE-8.md` for the commands and exit codes.
 Legend: ✅ implemented and covered by passing automated tests · 🟡 partially implemented or partially verified · ❌ missing.
 
 | ID | Pri | Requirement (PRD-001) | Status | Implementation | Automated evidence |
@@ -24,7 +24,13 @@ Legend: ✅ implemented and covered by passing automated tests · 🟡 partially
 | SETP-01 | P1 | Captain, penalties, free kicks, corners L/R, long throws, ≤ 11 marking jobs; starters only (server-checked); stale jobs dropped; slide only when set | ✅ | `components/matches/set-pieces-panel.tsx`, `saveSetPieces` action, `setPiecesSchema` | Unit `snapshot.test` (starters-only, ids → keys); pgTAP `008` (shape, owner-only); E2E `plan-extras.spec`, `demo.spec` |
 | SUBS-01 | P1 | Match length by format; valid-sub rules; inline problems; invalid subs excluded; under-half warning; minutes bars; slide only with a valid sub | ✅ | `lib/domain/minutes.ts`, `components/matches/sub-plan-panel.tsx`, `saveSubPlan` action | Unit `roles-minutes.test` (chains, re-entry, invalid subs), `snapshot.test`; pgTAP `008` (size cap); E2E `plan-extras.spec`, `demo.spec` |
 | VIEW-01 | P1 | Find me card (position, role, instruction, jobs, subs, minutes, boards); Highlight on every slide; client-only; no ids; old briefings still open | ✅ | `components/publish/find-me.tsx`, `playerCard()` in `lib/domain/snapshot.ts`, renderer `highlight` option | Unit `snapshot.test` (playerCard, back-compat parse, no ids); E2E `plan-extras.spec` (API body has no UUIDs), `a11y.spec` (dialog) |
-| NFR-01 | P0 | Desktop-first editor; mobile-readable briefing at 375 px; keyboard focus; non-canvas alternatives | 🟡 | Inspector list + numeric fields, keyboard nudge, focus rings, view-only editor < 1024 px | E2E `a11y.spec` (axe WCAG 2.2 AA, 13 screens, no serious/critical); 375 px overflow tests in 4 specs. **Not done:** manual screen-reader pass, real-phone test |
+| ONB-01 | P1 | Team home: next match + 6-step setup path with progress; next step marked; hides when done; settings on their own tab | ✅ | `app/(app)/app/teams/[teamId]/page.tsx`, `settings/page.tsx`, `lib/db/overview.ts`, `components/app/getting-started.tsx` | E2E `ux.spec` (1/6 → 4/6 → 5/6, next step, settings moved); a11y `team overview`, `team settings` |
+| ONB-02 | P1 | Paste a squad: any order, preview, skipped lines explained, ≤ 40, same validation | ✅ | `lib/domain/squad-paste.ts`, `components/teams/paste-squad.tsx`, `addPlayers` action | Unit `squad-paste.test` (4); E2E `ux.spec` (7 lines → 6 players + 1 explained) |
+| PLAN-02 | P1 | One plan status (Draft + what's missing / Ready / Live) on dashboard, team home, fixtures, plan | ✅ | `lib/domain/plan-status.ts`, `components/matches/plan-status-chip.tsx`, `lib/db/matches.ts` | E2E `ux.spec` (draft → ready → live across screens), `matches.spec` |
+| PLAN-03 | P1 | Publish always in reach: sticky rail (desktop), sticky verdict + button (phone) | ✅ | `components/matches/plan-editor.tsx` | E2E `ux.spec` (bar stays in viewport after scrolling at 390 px) |
+| SHARE-01 | P1 | Share sheet + team-chat message; no third-party URL with the token | ✅ | `components/publish/publish-panel.tsx` | E2E `ux.spec` (message present); DEC-63 |
+| VIEW-02 | P1 | Title slide: Find your job + kickoff countdown (client-rendered) | ✅ | `components/publish/public-briefing.tsx`, `components/app/kickoff-countdown.tsx` | E2E `ux.spec` (countdown visible, opens Find me) |
+| NFR-01 | P0 | Desktop-first editor; mobile-readable briefing at 375 px; keyboard focus; non-canvas alternatives | 🟡 | Inspector list + numeric fields, keyboard nudge, focus rings, view-only editor < 1024 px | E2E `a11y.spec` (axe WCAG 2.2 AA, 19 screens and states, no serious/critical); 375 px overflow tests in 4 specs. **Not done:** manual screen-reader pass, real-phone test |
 
 ## QA test matrix (PLAN-004 §4)
 | Test | Scenario | Status | Where |
@@ -48,7 +54,7 @@ Legend: ✅ implemented and covered by passing automated tests · 🟡 partially
 ## TECH-003 §9 test strategy
 | Layer | Status |
 |---|---|
-| Unit: schema, clamping, lineup capacity, slide order, inclusion, roles, minutes, pitch slots | ✅ 14 files |
+| Unit: schema, clamping, lineup capacity, slide order, inclusion, roles, minutes, pitch slots, squad paste | ✅ 15 files |
 | Integration: tenancy, optimistic concurrency, revocation, snapshot immutability | ✅ pgTAP (9 files) + E2E |
 | E2E: new user → … → PDF | ✅ `journey.spec` |
 | Visual regression: boards and PDF for 5/7/11 | 🟡 Shared render primitives guarantee identical shapes; PDF text/order parity is automated; pages were reviewed by eye. No pixel golden-file comparisons |

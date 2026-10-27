@@ -27,6 +27,7 @@ test("NFR-01: no serious or critical WCAG 2.2 AA violations on key screens", asy
   for (const [name, path] of [
     ["dashboard", "/app/teams"],
     ["team overview", `/app/teams/${teamId}`],
+    ["team settings", `/app/teams/${teamId}/settings`],
     ["squad", `/app/teams/${teamId}/squad`],
     ["tactics library", `/app/teams/${teamId}/tactics`],
     ["matches", `/app/teams/${teamId}/matches`],

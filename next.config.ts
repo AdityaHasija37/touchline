@@ -8,6 +8,8 @@ const privateHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Keep the dev-mode badge out of screenshots captured from the dev server (docs, landing images).
+  devIndicators: false,
   // react-pdf uses Node APIs and native-ish font handling; keep it out of the server bundle.
   serverExternalPackages: ["@react-pdf/renderer"],
   // The PDF routes read the embedded font files at runtime; ship them with those functions.

@@ -1,83 +1,97 @@
+<div align="center">
+
 # Touchline
 
-**Match preparation for grassroots football captains.** Pick the squad, draw the shape, plan Saturday, and send players a briefing they can open on their phones.
+**Match preparation for grassroots football captains.**
+Pick the squad, draw the shape, plan Saturday, and send every player a briefing that tells them *their* job.
 
-### ▶ [Try the live demo](https://touchline-olive-six.vercel.app)
-Click **"Try the demo, no sign-up"** and you're dropped into a private sandbox with a ready-made 7v7 team. It takes two minutes, and the sandbox deletes itself after 24 hours.
+[![Live demo](https://img.shields.io/badge/▶_live_demo-touchline--olive--six.vercel.app-15803d?style=for-the-badge)](https://touchline-olive-six.vercel.app)
 
-![The Touchline tactics editor](docs/images/editor.jpg)
+![Release](https://img.shields.io/badge/release-1.2-15803d) ![Tests](https://img.shields.io/badge/tests-124_unit_·_133_db_·_54_e2e-15803d) ![Accessibility](https://img.shields.io/badge/WCAG_2.2_AA-axe_automated-15803d) ![Stack](https://img.shields.io/badge/Next.js_16_·_Supabase_·_TypeScript-111827)
+
+</div>
+
+![Touchline: the tactics editor and a player's phone showing the lineup](docs/images/hero.jpg)
+
+> **Try it in two minutes:** open the [live demo](https://touchline-olive-six.vercel.app), click **Try the demo, no sign-up**, and you're in a private sandbox with a ready-made 7-a-side team. It deletes itself after 24 hours.
 
 ---
 
-## Why this exists
-
-If you've ever captained a Sunday-league side, you know where the plan lives: a WhatsApp thread, a photo of a whiteboard, and the captain's head. By kickoff, half the team has a different idea of who's playing where.
-
-Plenty of tools already draw tactics. What I couldn't find was the boring, joined-up part: the same squad flowing into this week's lineup, the shape you drew last month reused for this opponent, and one clean briefing that players actually open. That continuity, from **squad → fixture → lineup → tactics → briefing**, is the bet behind Touchline.
-
-That's a hypothesis, not a finding. I haven't run user interviews or a pilot yet, and the docs say so plainly. You can read the full product thinking in the **[case study](docs/product/CASE-STUDY.md)**.
-
-## What it does
-
+## In one minute
 | | |
 |---|---|
-| **1. Squad.** Add players once: names, shirt numbers, positions. Archive people who've left without breaking old briefings. | **2. Shape.** Start from a 5, 7 or 11-a-side formation. Drag players, draw runs and passes, mark zones, add notes. Undo anything. |
-| ![Match plan](docs/images/plan.jpg) | ![Fixtures](docs/images/matches.jpg) |
-| **3. Plan.** Pick Saturday's lineup, attach tactics, write notes for players *and* private notes only you see. It won't let you publish an incomplete lineup. | **4. Briefing.** Publish a frozen briefing behind a private link. Players need no app and no account. You can present it full screen, print a PDF, or switch the link off. |
-| ![Publish screen](docs/images/publish.jpg) | ![Player view on a phone](docs/images/phone.jpg) |
+| **The problem** | A Sunday-league plan lives in a WhatsApp thread, a whiteboard photo and the captain's head. By kickoff, half the team has a different version, and last month's good idea is gone. |
+| **The bet** | The gap isn't drawing tactics (that's well served). It's **continuity**: squad → lineup → shape → one briefing players actually open, reused every week. |
+| **What I built** | A live product, now on its third release: tactics editor, lineup on a pitch with Football Manager-style roles, set pieces, a fair-minutes sub plan, and a frozen briefing where each player taps **Find me** to see their own job. |
+| **How I worked** | PM and owner, with an AI coding agent as the engineer. I wrote the specs first, shipped in evidence-gated phases, and made every product call myself. |
+| **What's unproven** | The problem itself. No interviews or pilot yet, and the docs say so plainly. The [discovery plan](docs/product/DISCOVERY-PLAN.md), with kill criteria, is the next step. |
 
-## New in 1.1: every player knows their job
-After shipping the MVP I used it end to end, as a captain and then as a player on a phone. It told the team its *shape*, but not each person their *job*. So I borrowed five ideas from Football Manager and EA FC and cut them down to grassroots size:
+## For hiring managers: where to look
+| Time | Start with | It shows |
+|---|---|---|
+| 5 min | [Case study](docs/product/CASE-STUDY.md) → [PR-FAQ](docs/product/PRFAQ.md) | Problem framing, three iterations, hard questions answered |
+| 20 min | [PRD v2.0](docs/product/PRD.md) → [Metrics](docs/product/METRICS.md) → [UX audit](docs/design/UX-AUDIT.md) | Scoping with confidence levels, a north star and guardrails, critiquing my own product |
+| 1 hour | [Discovery plan](docs/product/DISCOVERY-PLAN.md) → [Top-ten decisions](docs/DECISIONS.md) → [Architecture](docs/engineering/ARCHITECTURE.md) | Assumption testing, trade-offs, the system behind it |
 
+All docs: **[docs/README.md](docs/README.md)**
+
+## The product
 | | |
 |---|---|
-| **Squad on the pitch.** Pick a formation and your starters land on a pitch in the slot that suits them. Each slot shows whether they're a natural fit, can cover, or are out of position (in colour *and* words). | **Roles and duties.** Give each starter an FM-style role and duty ("Inverted winger, Attack") plus a one-line personal instruction. |
-| ![Pitch builder with roles](docs/images/v11-02-lineup-pitch-roles.jpg) | ![Lineup slide on a pitch](docs/images/v11-06-slide-starting-lineup.jpg) |
-| **Set pieces and a fair sub plan.** Choose who takes what and who marks whom. Plan subs by minute and see everyone's planned minutes, with a nudge when someone gets less than half a game. | **Find me.** On the shared link, a player picks their name and gets just their part: position, role, instruction, set pieces, sub times, minutes. Then they can highlight themselves on every slide. |
-| ![Sub plan slide](docs/images/v11-08-slide-sub-plan.jpg) | ![Find me on a phone](docs/images/v11-09-find-me-card.jpg) |
+| **Team home.** The next match, where its plan stands, and a six-step path to your first briefing. | **Squad on the pitch.** Players land in the slot that suits them, with a fit badge, an FM-style role, a duty and a one-line instruction. |
+| ![Team home](docs/images/team-home.jpg) | ![Lineup on the pitch with roles](docs/images/plan.jpg) |
+| **Paste a squad.** The whole list from a group chat or spreadsheet, in any order, previewed before saving. | **Find me.** A player picks their name and sees only their part: position, role, set pieces, sub times, minutes. |
+| ![Paste a squad](docs/images/paste-squad.jpg) | ![Find me on a phone](docs/images/find-me.jpg) |
+| **Publish and share.** Preview every slide, then send one link to the team chat. You can revoke it any time. | **One briefing, every screen.** The presenter, the phone view and the PDF all render the same frozen snapshot. |
+| ![Publish screen](docs/images/publish.jpg) | ![Lineup slide](docs/images/briefing.jpg) |
 
-None of it can block publishing. A captain in a hurry still gets a briefing out; the extra detail is there when they want it. The [PRD §5.1](docs/specs/01_Touchline_PRD.md#51-release-11-requirements-matchday-detail) and the [case study](docs/product/CASE-STUDY.md#iteration-11-from-shape-to-job) explain the reasoning.
+## Three releases, three questions
+| Release | Question | Triggered by | Shipped |
+|---|---|---|---|
+| **1.0** · 20 Oct 2026 | Can the whole loop work without other software? | The spec pack | Squad, tactics editor, fixtures, lineup, plan with private notes, frozen briefing, presenter, PDF, demo sandboxes |
+| **1.1** · 20 Oct 2026 | Does every player know their job? | Using it myself, as captain and as player | Pitch builder with fit, roles and duties, set pieces, fair-minutes sub plan, Find me |
+| **1.2** · 27 Oct 2026 | Can a new captain reach a first briefing fast? | A [UX audit](docs/design/UX-AUDIT.md) of 38 screens | Team home and setup checklist, paste a squad, one plan status, sticky publish, team-chat sharing, *Find your job* |
 
-## Try it in two minutes
-1. Open the [live demo](https://touchline-olive-six.vercel.app) and click **Try the demo**.
-2. Follow the tour card: squad → tactics board (drag a player, draw a run, press ⌘Z) → Saturday's match plan, where the lineup is already on a pitch with roles, set pieces and a sub plan.
-3. Hit **Preview & publish**, then open the player link on your phone and tap **Find me**.
-4. Notice what's *not* there: the private note on the first section, and the squad members who weren't picked.
+Full notes: [release notes](docs/product/RELEASE-NOTES.md).
 
-## Product docs
-The specs came first, and the build was checked against them. Every decision that deviated from them is logged.
+## Product decisions I'd talk through
+- **Publishing freezes a snapshot.** A Wednesday tweak never quietly changes what players read on Monday. The cost is a bit of "you have unpublished changes" friction.
+- **Private notes sit next to public ones**, and the publisher works from an allowlist that can't include them. Coach-only context stays with the plan and can't leak by accident.
+- **Nothing new blocks publishing.** Out-of-position players, a broken sub or uneven minutes are warnings. A captain in a hurry still gets a briefing out.
+- **Fair minutes is a nudge, not a rule.** Some teams play to win, some so everyone gets a game. That's the captain's call.
+- **No "Send on WhatsApp" button.** It's the obvious growth move, but a deep link would put the secret briefing link in a third-party URL and its logs. The phone's share sheet does the job without that.
+- **Find me tracks nothing.** The player page has no login, so measuring who looked themselves up would be tracking players. I'll learn its value by asking instead.
 
-| Document | What's in it |
-|---|---|
-| [Case study](docs/product/CASE-STUDY.md) | The problem, the bets, the trade-offs, and what's still unproven |
-| [PRD](docs/specs/01_Touchline_PRD.md) | Goals, scope, requirements with acceptance criteria, launch gate |
-| [UX blueprint](docs/specs/02_Touchline_UX_Blueprint.md) | Screens, journeys, interaction states, microcopy |
-| [Technical spec](docs/specs/03_Touchline_Technical_Spec.md) | Architecture, data model, security model, test strategy |
-| [Delivery & QA plan](docs/specs/04_Touchline_Delivery_QA_Plan.md) | Phasing, backlog, QA matrix, analytics plan |
-| [Decision register](docs/DECISIONS.md) | 58 product and engineering decisions, each with the reason |
-| [Traceability matrix](docs/TRACEABILITY.md) | Every requirement → code → the tests that prove it |
-| [Release assessment](docs/RELEASE-ASSESSMENT.md) | A candid "is it ready?" against the PRD's own launch gate |
-| [Build evidence](docs/evidence/) | Per-phase notes: what was built, tests run, bugs found, screenshots |
+Every decision, with its reasoning: [decision register](docs/DECISIONS.md) (the top ten are at the start).
 
 ## How it was built
-I worked as the product owner, with an AI coding agent (Claude Code) as the engineer. It worked from a spec pack and an [implementation brief](docs/specs/05_Touchline_Claude_Code_Brief.md). We went phase by phase: it proposed a plan, I made the calls that were mine to make (hosting, email confirmation, how public links are rate-limited, the PDF engine, how the demo works), and each phase ended with written evidence (tests actually run, bugs found, screenshots) before the next began. The [case study](docs/product/CASE-STUDY.md#working-with-an-ai-engineer) covers what that looked like, including the bugs that testing surfaced along the way.
+I worked as the product owner and an AI coding agent (Claude Code) did the engineering, working from a [spec pack](docs/archive/spec-pack/) and a [build brief](docs/archive/spec-pack/05_Touchline_Claude_Code_Brief.md). Each phase ended with written [evidence](docs/evidence/) (the tests actually run, the bugs found, screenshots) before the next one began. The agent proposed options with trade-offs; I made the calls: hosting, email confirmation, how public links are rate-limited, the PDF engine, how the demo works, and what went into 1.1 and 1.2.
 
-**Stack:** Next.js 16 (App Router) + TypeScript, React Konva for the editor, Supabase (Postgres, Auth, row-level security), Zod, Tailwind + shadcn/ui, react-pdf. Tested with Vitest, Playwright and pgTAP.
+<details>
+<summary><b>Stack, quality and privacy</b></summary>
 
-**A few things I cared about:**
-- **Privacy by default.** Every table is locked to its owner in the database itself (row-level security), and that's tested with "can user B see user A's data?" checks on every table. Share links are stored only as one-way fingerprints, and they sit in the URL fragment so they never show up in server logs.
-- **What players see can't drift.** Publishing freezes a snapshot. The presenter, the phone view and the PDF all render from that one snapshot, so editing a tactic later doesn't silently change a briefing players already have.
-- **Accessible.** Keyboard alternatives for everything on the canvas and the pitch builder, and an automated WCAG 2.2 AA check on 18 screens and states.
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind + shadcn/ui · React Konva (editor) · Supabase (Postgres, Auth, row-level security) · Zod · react-pdf. Hosted on Vercel and Supabase. [Architecture with diagrams →](docs/engineering/ARCHITECTURE.md)
 
-**Quality at the time of writing:** 120 unit tests, 133 database assertions and 52 end-to-end browser tests. They cover every P0 requirement in the PRD and the five 1.1 additions ([details](docs/TRACEABILITY.md)).
+**Quality:** 124 unit tests, 133 database assertions and 54 end-to-end browser tests, run against a production build, plus automated WCAG 2.2 AA checks on 19 screens. Every requirement maps to its tests in the [traceability matrix](docs/TRACEABILITY.md). [What isn't covered yet →](docs/engineering/QUALITY.md#not-yet-covered)
 
-## Status and honest caveats
-- An MVP built as a portfolio project, deployed on Vercel + Supabase. Not yet tested with real captains or on real phones.
-- The demo sandbox deletes itself after 24 hours.
-- See the [release assessment](docs/RELEASE-ASSESSMENT.md) for the full list of what's verified and what isn't.
+**Privacy:** every table is locked to its owner inside the database, and that's tested ("can user B see user A's data?") on every table. Share links are 256-bit secrets stored only as one-way hashes; they travel in the URL fragment so they never reach server logs, and they can be revoked in one click.
+</details>
 
-## Running it locally
-See **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** (Node 22 and Docker). Deployment steps are in [docs/DEPLOY.md](docs/DEPLOY.md).
+<details>
+<summary><b>Run it locally</b></summary>
+
+Node 22 and Docker. See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); deployment is in [docs/DEPLOY.md](docs/DEPLOY.md).
+
+```bash
+npm install
+npx supabase start
+cp .env.example .env.local   # values from `npx supabase status`
+npm run dev
+```
+</details>
+
+## Honest status
+Live as a portfolio product on Vercel and Supabase free tiers. **Not yet tested with real captains, players or physical phones**, and no independent security review. The [release assessment](docs/RELEASE-ASSESSMENT.md) holds the product to its own launch gate, and it doesn't pass yet. That's what the [pilot](docs/product/DISCOVERY-PLAN.md) is for.
 
 ---
-Built by **Aditya Hasija**, product manager.
+<sub>Built by <b>Aditya Hasija</b>, product manager · <a href="https://touchline-olive-six.vercel.app">Live demo</a> · <a href="docs/README.md">Docs</a></sub>
