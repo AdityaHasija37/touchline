@@ -1,19 +1,34 @@
 name: Keep Supabase awake
-# Supabase Free pauses a project after 7 days without activity. This pings a public route that
-# queries the database. An empty token always runs the lookup RPC and returns 404; a 503 means
-# the database didn't answer.
+# Supabase Free pauses a project after 7 days without "sufficient" activity. Pinging every
+# third day wasn't enough (a pause warning arrived on 10 Nov 2026 despite successful runs on
+# 4 and 7 Nov), so this now runs daily and makes several requests. Each one asks the live app
+# to look up a briefing; the app always calls the database (get_published_snapshot) and
+# answers 404 for a link that doesn't exist. Any 503 means the database didn't answer, and
+# the run fails so GitHub emails the owner.
 on:
   schedule:
-    - cron: "17 14 */3 * *"
+    - cron: "17 14 * * *" # daily, 14:17 UTC
   workflow_dispatch:
+
+permissions: {}
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Query the database through the briefing lookup
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "content-type: application/json" \
-            -d '{"token":""}' https://touchline-olive-six.vercel.app/api/briefing)
-          echo "HTTP $code"
-          [ "$code" = "404" ] || [ "$code" = "429" ]
+          ok=0
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 -X POST \
+              -H "content-type: application/json" -d '{"token":""}' \
+              https://touchline-olive-six.vercel.app/api/briefing)
+            echo "Request $i: HTTP $code"
+            if [ "$code" = "404" ] || [ "$code" = "429" ]; then ok=$((ok + 1)); fi
+            sleep 15
+          done
+          if [ "$ok" -eq 0 ]; then
+            echo "::error::The database didn't answer. Restore the project from the Supabase dashboard."
+            exit 1
+          fi
