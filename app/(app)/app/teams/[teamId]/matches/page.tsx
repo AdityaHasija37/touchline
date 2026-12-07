@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/app/page-header";
 import { MatchList } from "@/components/matches/match-list";
 import { listFixtures } from "@/lib/db/matches";
 import { getTeam } from "@/lib/db/teams";
@@ -12,5 +13,10 @@ export default async function MatchesPage({ params }: PageProps<"/app/teams/[tea
   const { teamId } = await params;
   const team = await getTeam(teamId);
   const { upcoming, past } = await listFixtures(team.id);
-  return <MatchList teamId={team.id} upcoming={upcoming} past={past} />;
+  return (
+    <>
+      <PageHeader eyebrow={team.name} title="Matches" description="Each fixture has a plan: lineup, set pieces, subs and the briefing players open." />
+      <MatchList teamId={team.id} upcoming={upcoming} past={past} />
+    </>
+  );
 }

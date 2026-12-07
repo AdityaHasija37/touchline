@@ -72,7 +72,7 @@ export function SubPlanPanel({
   const problemOf = (r: Row) => (completeSubs([r], length).length ? health.problems[++k] : null);
 
   return (
-    <section aria-labelledby="subs-heading" className="rounded-2xl border bg-card p-4">
+    <section aria-labelledby="subs-heading" className="surface p-4">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h2 id="subs-heading" className="font-semibold">
           Sub plan &amp; minutes

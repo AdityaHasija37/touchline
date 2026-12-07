@@ -108,7 +108,7 @@ export function PublishPanel(p: Props) {
             {p.title}
           </Link>
         </nav>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Preview &amp; publish</h1>
+        <h1 className="mt-1 text-[2.25rem] leading-[1.05] uppercase sm:text-[2.75rem]">Preview &amp; publish</h1>
         <p className="text-muted-foreground">{p.kickoffLabel}</p>
       </header>
 
@@ -142,7 +142,7 @@ export function PublishPanel(p: Props) {
         </section>
 
         <aside className="grid content-start gap-4">
-          <section aria-labelledby="link-heading" className="rounded-2xl border bg-card p-4">
+          <section aria-labelledby="link-heading" className="surface p-4">
             <h2 id="link-heading" className="mb-1 font-semibold">
               Player link
             </h2>

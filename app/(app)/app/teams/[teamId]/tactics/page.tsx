@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/app/page-header";
 import { getTeam } from "@/lib/db/teams";
 import { listTactics } from "@/lib/db/tactics";
 import { formationsFor } from "@/lib/domain/formations";
@@ -13,5 +14,10 @@ export default async function TacticsPage({ params }: PageProps<"/app/teams/[tea
   const { teamId } = await params;
   const team = await getTeam(teamId);
   const tactics = await listTactics(teamId);
-  return <TacticsLibrary team={team} tactics={tactics} formations={formationsFor(team.matchFormat)} />;
+  return (
+    <>
+      <PageHeader eyebrow={team.name} title="Tactics" description="Your playbook. Draw a shape or a routine once, then drop it into any match plan." />
+      <TacticsLibrary team={team} tactics={tactics} formations={formationsFor(team.matchFormat)} />
+    </>
+  );
 }

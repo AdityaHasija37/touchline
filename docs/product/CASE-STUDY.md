@@ -2,7 +2,7 @@
 
 *How I scoped, decided and shipped an MVP for grassroots football captains, iterated on it twice, and what I still don't know.*
 
-> **The short version.** I bet that the hard part of a captain's week isn't drawing tactics, it's *continuity*: the squad, the lineup, the shape and the message to players all live in different places. I wrote the specs, shipped an MVP in seven evidence-gated phases, then iterated twice. Release 1.1 came from using it myself ("players can see the shape, but not their job"). Release 1.2 came from a full design review ("the features are right, the journey isn't"). It's live with a one-click demo. What I *haven't* done yet is talk to captains, and the [discovery plan](DISCOVERY-PLAN.md) for that is ready.
+> **The short version.** I bet that the hard part of a captain's week isn't drawing tactics, it's *continuity*: the squad, the lineup, the shape and the message to players all live in different places. I wrote the specs, shipped an MVP in seven evidence-gated phases, then iterated three times. Release 1.1 came from using it myself ("players can see the shape, but not their job"). Release 1.2 came from a full design review ("the features are right, the journey isn't"). Release 1.3 made it look and feel like a real app. It's live with a one-click demo. What I *haven't* done yet is talk to captains, and the [discovery plan](DISCOVERY-PLAN.md) for that is ready.
 >
 > | | Release 1.0 | Release 1.1 | Release 1.2 |
 > |---|---|---|---|
@@ -80,6 +80,14 @@ After 1.1 the product did a lot, and I'd never looked at it as one experience. S
 The fixes were about the path: a team home that leads with the next match and a six-step "get to your first briefing" checklist; *Paste a list* for the whole squad; one plan status (*Draft / Ready / Live*) everywhere; a sticky publish bar on phones; a ready-to-send team-chat message; and a *Find your job* button on the first slide players see.
 
 The decision I'd discuss in an interview is the one I **didn't** ship. A "Send on WhatsApp" button is the obvious growth move, since that's where teams live. But a WhatsApp deep link puts the briefing's secret link inside a third-party URL, and into that service's web logs, which breaks the rule that tokens never appear in URLs or logs. So 1.2 uses the phone's own share sheet, which hands the link straight to the app, plus a copyable message. It's one more tap for the captain, and it keeps the privacy promise intact (DEC-63).
+
+## Iteration 1.3: from project to product
+
+Six weeks later I looked at it cold, the way a recruiter or a new captain would, and it still read like a portfolio project. It used the component library's default look, every page repeated a big team header and a tab row, the editor's tools were unlabelled icons beside a list of raw coordinates, and the demo team had a single tactic, so the library looked empty.
+
+None of that needed new features. Release 1.3 is a design pass: a sidebar on laptops and a tab bar on phones, a matchday visual identity, labelled editor tools with a hint for the current one, and a step bar on the match plan. The demo now comes with a nine-board playbook covering a base shape, attacking patterns, defending blocks and set pieces. Two of those boards are attached to Saturday's plan, so the briefing shows what a real one looks like.
+
+The call I'd talk through is **a step bar instead of tabs** on the match plan (DEC-71). Tabs would have made the page look tidier, but they'd hide a warning in one tab while you work in another and break the always-visible publish checklist from 1.2. The step bar gives the same orientation and keeps everything on one page. Before and after: [phase 9 evidence](../evidence/PHASE-9.md).
 
 ## What I'd measure
 

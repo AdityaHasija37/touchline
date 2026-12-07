@@ -36,7 +36,7 @@ export function SetPiecesPanel({ planId, initial, lineup, players }: { planId: s
   ));
 
   return (
-    <section aria-labelledby="sp-heading" className="rounded-2xl border bg-card p-4">
+    <section aria-labelledby="sp-heading" className="surface p-4">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h2 id="sp-heading" className="font-semibold">
           Set pieces

@@ -70,6 +70,7 @@ test.describe("TAC-02 / TAC-03 editing and persistence", () => {
 
     // Non-canvas alternative: type exact coordinates.
     await objectList(page).filter({ hasText: /^Player GK/ }).click();
+    await page.getByText("Exact position").click();
     await page.getByLabel("Across (x)").fill("44.5");
     await page.getByLabel("Across (x)").press("Enter");
 

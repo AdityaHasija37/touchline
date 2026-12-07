@@ -56,7 +56,7 @@ function ReadOnlyView({ tactic, team }: EditorProps) {
   return (
     <div className="grid gap-4">
       <Breadcrumb team={team} />
-      <h1 className="text-2xl font-semibold tracking-tight">{tactic.name}</h1>
+      <h1 className="text-4xl uppercase">{tactic.name}</h1>
       <p className="rounded-lg border bg-accent px-3 py-2 text-sm text-accent-foreground">
         Editing works on screens 1024px and wider. You can view this board here.
       </p>
@@ -211,21 +211,23 @@ function EditorWorkspace({ tactic, team, players, store }: EditorProps & { store
         </div>
       )}
 
-      <div className="grid h-[calc(100dvh-14rem)] min-h-[34rem] grid-cols-[3.25rem_1fr_18rem] overflow-hidden rounded-2xl border bg-card">
-        <div role="toolbar" aria-label="Board tools" aria-orientation="vertical" className="flex flex-col items-center gap-1 border-r p-1.5">
-          {TOOLS.map(([id, label, key, Icon]) => (
-            <ToolButton key={id} label={`${label} (${key.toUpperCase()})`} active={tool === id} onClick={() => setTool(id)}>
+      <div className="surface grid h-[calc(100dvh-14rem)] min-h-[34rem] grid-cols-[4.75rem_1fr_18rem] overflow-hidden">
+        <div role="toolbar" aria-label="Board tools" aria-orientation="vertical" className="flex flex-col items-stretch gap-0.5 overflow-y-auto border-r bg-muted/40 p-1.5">
+          <p className="label px-1 pt-1 pb-1 text-center text-[10px]">Draw</p>
+          {TOOLS.map(([id, label, key, Icon, short]) => (
+            <ToolButton key={id} label={`${label} (${key.toUpperCase()})`} caption={short} shortcut={key.toUpperCase()} active={tool === id} onClick={() => setTool(id)}>
               <Icon />
             </ToolButton>
           ))}
-          <div className="my-1 h-px w-full bg-border" />
-          <ToolButton label={`Add your player (${home}/${board.format})`} disabled={home >= board.format} onClick={() => dispatch({ type: "add-player", team: "home" })}>
+          <div className="my-1.5 h-px w-full bg-border" />
+          <p className="label px-1 pb-1 text-center text-[10px]">Add</p>
+          <ToolButton label={`Add your player (${home}/${board.format})`} caption={`Player ${home}/${board.format}`} disabled={home >= board.format} onClick={() => dispatch({ type: "add-player", team: "home" })}>
             <UserPlus />
           </ToolButton>
-          <ToolButton label={`Add opponent (${away}/${board.format})`} disabled={away >= board.format} onClick={() => dispatch({ type: "add-player", team: "away" })}>
+          <ToolButton label={`Add opponent (${away}/${board.format})`} caption={`Opp. ${away}/${board.format}`} disabled={away >= board.format} onClick={() => dispatch({ type: "add-player", team: "away" })}>
             <Users />
           </ToolButton>
-          <ToolButton label="Add ball" disabled={hasBall} onClick={() => dispatch({ type: "add-ball" })}>
+          <ToolButton label="Add ball" caption="Ball" disabled={hasBall} onClick={() => dispatch({ type: "add-ball" })}>
             <BallIcon />
           </ToolButton>
         </div>
@@ -239,6 +241,9 @@ function EditorWorkspace({ tactic, team, players, store }: EditorProps & { store
           onKeyDown={onPitchKey}
         >
           <PitchCanvas teamColor={team.primaryColor} />
+          <p aria-hidden className="pointer-events-none absolute top-3 left-1/2 max-w-[90%] -translate-x-1/2 truncate rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white backdrop-blur">
+            {TOOL_HINTS[tool]}
+          </p>
         </div>
 
         <Inspector players={players} />
@@ -254,42 +259,69 @@ function EditorWorkspace({ tactic, team, players, store }: EditorProps & { store
           </Button>
         </div>
         <p id="pitch-help" className="text-xs text-muted-foreground">
-          Drag to move or draw · Arrow keys nudge (Shift ×5) · Delete removes · Esc cancels · {navigatorKey()}+Z undo, Shift+{navigatorKey()}+Z redo ·
-          V A L Z T E switch tools · Changes save automatically.
+          Changes save automatically. Arrow keys nudge the selected item (Shift for bigger steps), Delete removes it, {navigatorKey()}+Z undoes.
         </p>
       </div>
     </div>
   );
 }
 
-const TOOLS: [Tool, string, string, typeof MousePointer2][] = [
-  ["select", "Select and move", "v", MousePointer2],
-  ["arrow", "Arrow", "a", ArrowUpRight],
-  ["line", "Line", "l", Slash],
-  ["zone", "Zone", "z", Square],
-  ["text", "Text", "t", Type],
-  ["erase", "Erase", "e", Eraser],
+const TOOLS: [Tool, string, string, typeof MousePointer2, string][] = [
+  ["select", "Select and move", "v", MousePointer2, "Move"],
+  ["arrow", "Arrow", "a", ArrowUpRight, "Arrow"],
+  ["line", "Line", "l", Slash, "Line"],
+  ["zone", "Zone", "z", Square, "Zone"],
+  ["text", "Text", "t", Type, "Note"],
+  ["erase", "Erase", "e", Eraser, "Erase"],
 ];
+const TOOL_HINTS: Record<Tool, string> = {
+  select: "Drag players and the ball. Click anything to edit it.",
+  arrow: "Drag from start to end to draw a run, pass or dribble.",
+  line: "Drag to draw a line, e.g. a defensive line.",
+  zone: "Drag a box over the area that matters.",
+  text: "Click where the note should go, then type it.",
+  erase: "Click an item to remove it. Undo brings it back.",
+};
 const TOOL_KEYS: Record<string, Tool> = Object.fromEntries(TOOLS.map(([id, , key]) => [key, id]));
 
 function navigatorKey() {
   return typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl";
 }
 
-function ToolButton({ label, active, disabled, onClick, children }: { label: string; active?: boolean; disabled?: boolean; onClick?: () => void; children: React.ReactNode }) {
+function ToolButton({
+  label,
+  caption,
+  shortcut,
+  active,
+  disabled,
+  onClick,
+  children,
+}: {
+  label: string;
+  caption: string;
+  shortcut?: string;
+  active?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+  children: React.ReactNode;
+}) {
   return (
-    <Button
-      variant={active ? "secondary" : "ghost"}
-      size="icon"
+    <button
+      type="button"
       aria-label={label}
       title={label}
       aria-pressed={active}
       disabled={disabled}
       onClick={onClick}
-      className={cn(active && "bg-accent text-accent-foreground")}
+      className={cn(
+        "relative flex flex-col items-center gap-0.5 rounded-lg px-1 py-1.5 text-[10.5px] leading-tight font-medium text-muted-foreground transition hover:bg-background hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-[18px]",
+        active && "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground",
+      )}
     >
       {children}
-    </Button>
+      <span className="max-w-full truncate">{caption}</span>
+      {shortcut && <kbd className={cn("absolute top-0.5 right-1 font-sans text-[9px] opacity-50", active && "opacity-70")}>{shortcut}</kbd>}
+    </button>
   );
 }
 
@@ -350,7 +382,7 @@ function TacticTitle({ id, initialName, initialCategory, format }: { id: string;
         }}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "tactic-name-error" : undefined}
-        className="-ml-1 min-w-0 rounded-md bg-transparent px-1 text-2xl font-semibold tracking-tight outline-none hover:bg-muted focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="-ml-1 min-w-0 max-w-[36rem] rounded-md bg-transparent px-1 field-sizing-content font-[family-name:var(--font-barlow)] text-[2rem] leading-tight font-bold uppercase outline-none hover:bg-muted focus-visible:bg-background focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       <label htmlFor="tactic-category" className="sr-only">
         Tactic type

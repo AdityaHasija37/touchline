@@ -19,7 +19,7 @@ Everything behind the product: why it exists, what it does, how it's built, and 
 | [Discovery plan](product/DISCOVERY-PLAN.md) | Riskiest assumptions, interview guide, pilot design, persevere/pivot/stop criteria | Planned |
 | [Competitive landscape](product/COMPETITIVE-LANDSCAPE.md) | Alternatives (starting with the group chat), positioning, where we win and don't | Hypothesis |
 | [Roadmap](product/ROADMAP.md) | Now / next / later, each bet gated on a signal, and the not-doing list | Current |
-| [Release notes](product/RELEASE-NOTES.md) | What shipped in 1.0, 1.1 and 1.2 | Current |
+| [Release notes](product/RELEASE-NOTES.md) | What shipped in 1.0 to 1.3 | Current |
 | [Case study](product/CASE-STUDY.md) | The story: scoping, decisions, iterations, what's unproven | Current |
 
 ## Design

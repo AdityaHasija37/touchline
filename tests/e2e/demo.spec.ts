@@ -11,16 +11,23 @@ test("one click from the landing page into a ready sandbox; publish and view as 
   const page = await ctx.newPage();
   await page.goto("/");
   await page.getByRole("button", { name: "Try the demo, no sign-up" }).click();
-  await expect(page).toHaveURL(/\/app\/teams\?welcome=demo$/);
-  await expect(page.getByText("You're in a private demo sandbox.")).toBeVisible();
+  // The demo opens on the team's home, with the tour and Saturday's match.
+  await expect(page).toHaveURL(/\/app\/teams\/[0-9a-f-]{36}\?welcome=demo$/);
+  await expect(page.getByText("Demo sandbox", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "A two-minute tour" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Sunday Rovers/ })).toContainText("9 players");
-  await expect(page.getByRole("link", { name: /Sunday Rovers/ })).toContainText("Next: vs Riverside Dynamos");
+  await expect(page.getByRole("heading", { name: "vs Riverside Dynamos" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Squad 9/ })).toBeVisible();
+  // The playbook: nine boards across shape, attacking, defending and set pieces.
+  await page.getByRole("link", { name: "Tactics", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Tactics" }).getByRole("listitem")).toHaveCount(9);
+  await page.getByRole("button", { name: /^Set piece/ }).click();
+  await expect(page.getByRole("list", { name: "Tactics" }).getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("link", { name: "Home", exact: true }).click();
 
   await page.getByRole("link", { name: /Open Saturday's match plan/ }).click();
   await expect(page).toHaveURL(/\/app\/matches\/[0-9a-f-]{36}\/plan$/);
   await expect(page.getByTestId("starter-count")).toHaveText("7/7");
-  await expect(page.getByTestId("plan-section")).toHaveCount(3);
+  await expect(page.getByTestId("plan-section")).toHaveCount(4);
   await expect(page.getByText("Ready to publish.")).toBeVisible();
 
   await page.getByRole("link", { name: "Preview & publish" }).click();
@@ -54,15 +61,15 @@ test("each visitor gets an isolated sandbox, and demo creation is rate-limited",
   const pa = await a.newPage();
   await pa.goto("/");
   await pa.getByRole("button", { name: "Try the demo, no sign-up" }).click();
-  await expect(pa).toHaveURL(/welcome=demo/);
-  const teamA = (await pa.getByRole("link", { name: /Sunday Rovers/ }).getAttribute("href"))!;
+  await expect(pa).toHaveURL(/\/app\/teams\/[0-9a-f-]{36}\?welcome=demo/);
+  const teamA = new URL(pa.url()).pathname;
 
   const b = await browser.newContext({ extraHTTPHeaders: visitor(3) });
   const pb = await b.newPage();
   await pb.goto("/");
   await pb.getByRole("button", { name: "Try the demo, no sign-up" }).click();
-  await expect(pb).toHaveURL(/welcome=demo/);
-  expect(await pb.getByRole("link", { name: /Sunday Rovers/ }).getAttribute("href")).not.toBe(teamA);
+  await expect(pb).toHaveURL(/\/app\/teams\/[0-9a-f-]{36}\?welcome=demo/);
+  expect(new URL(pb.url()).pathname).not.toBe(teamA);
   expect((await pb.goto(teamA))?.status()).toBe(404);
 
   // Same network: 5 per hour. This visitor has used 1, so 4 more succeed and the 6th is turned away.

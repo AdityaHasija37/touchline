@@ -96,6 +96,11 @@ Status values: **Adopted** (a spec default or an owner decision), **Proposed** (
 | DEC-64 | Keeping publish in reach (UX-04) | Sticky checklist rail on desktop; on phones a sticky bottom bar with the verdict (linking to the blocking list) and the button | On a phone the button sat about 9,500 px down the page |
 | DEC-65 | Player first open (UX-07) | The title slide shows *Find your job →* (it opens Find me) and a kickoff countdown rendered after mount | A player's only question is "what do I do?"; client-only rendering avoids server/phone clock mismatches |
 | DEC-66 | Reproducible visuals | Landing, README and audit images come from scripted captures of a fresh demo sandbox (`scripts/capture-*.mjs`), with Next's dev badge disabled | Visuals that can be regenerated stay current; hand-made screenshots drift (UX-08) |
+| DEC-67 | App shell (1.3) | A fixed sidebar on screens 1024 px and wider, a bottom tab bar below that; the team header and tab row are gone. Pages without a team in the URL (editor, plan, publish) report their team so the right section stays lit; the last team is remembered in a cookie | The repeated header used a fifth of every screen and made the product look like a website. Navigation now matches the apps captains already use |
+| DEC-68 | Matchday visual system (1.3) | Chalk background, white cards with one shadow token, pitch-green primary, a deep green sidebar with a lime accent, Barlow Condensed for titles and numbers. Shared classes: `surface`, `label`, `section-title`, `scoreline` | Gives the product its own identity without touching player-facing slides or the PDF, which stay neutral and printable |
+| DEC-69 | Demo playbook (1.3) | Nine 7v7 boards defined as data in `lib/demo/playbook.ts` and built with the same board operations as the editor, so a unit test checks each one against the board schema | One example tactic made the library look empty. Building through `applyOp` means a demo board can never be one the editor couldn't make |
+| DEC-70 | Editor clarity (1.3) | Labelled tool buttons with shortcuts, a hint for the current tool on the pitch, a colour key in the object list; coordinate fields moved under *Exact position* (still the keyboard alternative) | Icon-only tools and raw numbers were the editor's biggest learnability gap. Exact positions stay available for keyboard and screen-reader users |
+| DEC-71 | Plan step bar, not tabs (1.3) | The plan keeps one scrolling page; a pinned step bar jumps to lineup, set pieces, subs and briefing and shows each one's state | Tabs would hide warnings in other tabs and break the always-visible publish checklist (DEC-64) |
 | DEC-13 | Board format vs. team format | Each tactic stores its own `format`. Changing the team format warns and needs explicit conversion for drafts, and never touches snapshots | PRD §6 |
 
 ## Open (blocking a later phase)
@@ -109,6 +114,7 @@ Status values: **Adopted** (a spec default or an owner decision), **Proposed** (
 | Date | Change |
 |---|---|
 | 19 Oct 2026 | Register created at M0 |
+| 7 Dec 2026 | Release 1.3 (a genuine app): DEC-67 to DEC-71 |
 | 27 Oct 2026 | Release 1.2 (first-run journey, from the UX audit): DEC-59 to DEC-66. Specs moved to `docs/archive/spec-pack/`; PRD rewritten as v2.0 (`docs/product/PRD.md`) |
 | 20 Oct 2026 | Release 1.1 (matchday detail): DEC-49 to DEC-58; D-06 to D-08 added to PRD-001 §8 |
 | 20 Oct 2026 | Portfolio release: DEC-48 (demo sandboxes) |

@@ -30,7 +30,7 @@ export function SquadManager({ teamId, matchFormat, players }: { teamId: string;
     });
 
   const addForm = (
-    <section aria-labelledby="add-player-heading" className="rounded-2xl border bg-card p-5">
+    <section aria-labelledby="add-player-heading" className="surface p-5">
       <h2 id="add-player-heading" className="mb-4 font-semibold">Add a player</h2>
       <PlayerForm
         idPrefix="add"
@@ -87,7 +87,7 @@ export function SquadManager({ teamId, matchFormat, players }: { teamId: string;
       {adding && addForm}
 
       {active.length > 0 && (
-        <ul className="divide-y rounded-2xl border bg-card" aria-label="Active players">
+        <ul className="divide-y surface" aria-label="Active players">
           {active.map((p) => (
             <PlayerRow key={p.id} player={p} disabled={pending}>
               <Button variant="ghost" size="sm" onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`}>
@@ -118,7 +118,7 @@ export function SquadManager({ teamId, matchFormat, players }: { teamId: string;
               <p className="mb-3 text-sm text-muted-foreground">
                 Archived players don&apos;t appear in new lineups but stay in past briefings.
               </p>
-              <ul id="archived-list" className="divide-y rounded-2xl border bg-card opacity-80" aria-label="Archived players">
+              <ul id="archived-list" className="divide-y surface opacity-80" aria-label="Archived players">
                 {archived.map((p) => (
                   <PlayerRow key={p.id} player={p} disabled={pending}>
                     <Button variant="ghost" size="sm" disabled={pending} onClick={() => toggleArchive(p, false)} aria-label={`Restore ${p.name}`}>

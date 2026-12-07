@@ -2,10 +2,8 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { createDemoProvisioningClient } from "@/lib/supabase/admin";
 import { clientKey } from "@/lib/share/token";
-import { applyOp } from "@/lib/domain/board-ops";
-import { boardFromFormation } from "@/lib/domain/formations";
 import { zonedTimeToUtc } from "@/lib/domain/time";
-import type { PlayerMarker } from "@/lib/validation/board";
+import { PLAYBOOK, buildPlaybookBoard } from "./playbook";
 
 export function demoEnabled(): boolean {
   return process.env.DEMO_ENABLED !== "false";
@@ -31,7 +29,7 @@ function nextSaturday(): string {
 }
 
 /**
- * Creates a private, pre-filled sandbox account (DEC-48): a 7v7 team, squad, an annotated tactic
+ * Creates a private, pre-filled sandbox account (DEC-48): a 7v7 team, squad, a nine-board playbook
  * and a fixture whose plan is one click from publishing. Returns credentials for an immediate
  * sign-in; they're never shown to anyone. Sandboxes are deleted after 24 hours.
  */
@@ -65,19 +63,14 @@ export async function provisionDemo(ip: string): Promise<{ status: "ok"; email: 
       .select("id, name, shirt_number");
     const byName = new Map(players!.map((p) => [p.name, p]));
 
-    // A 2-3-1 shape linked to the squad, with a pressing zone, runs and a note.
-    let board = boardFromFormation(7, "7-231");
-    const order = ["Sam Okafor", "Alex Moreno", "Jo Lindqvist", "Riley Chen", "Max Adeyemi", "Lee Novak", "Kai Brennan"];
-    board.objects.filter((o): o is PlayerMarker => o.kind === "player").forEach((m, i) => {
-      const p = byName.get(order[i])!;
-      board = applyOp(board, { type: "assign", id: m.id, playerId: p.id, label: String(p.shirt_number) });
-    });
-    board = applyOp(board, { type: "add-zone", a: { x: 8, y: 8 }, b: { x: 44, y: 30 } });
-    board = applyOp(board, { type: "update-zone", id: board.objects.at(-1)!.id, label: "Press trap" });
-    board = applyOp(board, { type: "add-arrow", from: { x: 18, y: 52 }, to: { x: 14, y: 22 }, style: "run" });
-    board = applyOp(board, { type: "add-arrow", from: { x: 50, y: 54 }, to: { x: 20, y: 46 }, style: "pass" });
-    board = applyOp(board, { type: "add-text", at: { x: 70, y: 84 }, text: "Keeper starts every build-up" });
-    const { data: tactic } = await db.from("tactics").insert({ team_id: teamId, name: "2-3-1 press", category: "defending", format: 7, board_json: board }).select("id").single();
+    // The playbook (lib/demo/playbook.ts): nine boards linked to the squad, so the library shows
+    // what the editor is for, not a single example.
+    const { data: tactics } = await db
+      .from("tactics")
+      .insert(PLAYBOOK.map((t, i) => ({ team_id: teamId, name: t.name, category: t.category, format: 7, board_json: buildPlaybookBoard(t, byName), updated_at: new Date(Date.now() - i * 60_000).toISOString() })))
+      .select("id, name");
+    const tacticId = (key: string) => tactics!.find((t) => t.name === PLAYBOOK.find((p) => p.key === key)!.name)!.id;
+    const order = PLAYBOOK[0].order;
 
     const { data: match } = await db
       .from("matches")
@@ -150,7 +143,7 @@ export async function provisionDemo(ip: string): Promise<{ status: "ok"; email: 
         plan_id: plan!.id,
         section_type: "board",
         title: "Our press",
-        tactic_id: tactic!.id,
+        tactic_id: tacticId("press"),
         sort_order: 0,
         content_json: { phase: "out_of_possession", notes: "Show them inside, then trap on the touchline. 5 and 9 tuck in when they have it wide.", privateNotes: "Riley comes off at half time if booked. Players never see this." },
       },
@@ -163,9 +156,17 @@ export async function provisionDemo(ip: string): Promise<{ status: "ok"; email: 
       },
       {
         plan_id: plan!.id,
+        section_type: "board",
+        title: "Defending corners",
+        tactic_id: tacticId("corner-defend"),
+        sort_order: 2,
+        content_json: { phase: "set_pieces", notes: "Alex takes the near post. Jo and Max pick up their two biggest. Kai stays on halfway.", privateNotes: "" },
+      },
+      {
+        plan_id: plan!.id,
         section_type: "reminders",
         title: "Final reminders",
-        sort_order: 2,
+        sort_order: 3,
         content_json: { phase: "general", notes: "Talk early.\nWin the first header.\nShake hands after, whatever the score.", privateNotes: "" },
       },
     ]);

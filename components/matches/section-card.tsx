@@ -62,7 +62,7 @@ export function SectionCard({
   const mismatch = section.tactic && section.tactic.format !== format;
 
   return (
-    <article aria-labelledby={`sec-${id}-title`} className="rounded-2xl border bg-card p-4" data-testid="plan-section">
+    <article aria-labelledby={`sec-${id}-title`} className="surface p-4" data-testid="plan-section">
       <header className="mb-3 flex flex-wrap items-center gap-2">
         <span className="flex size-6 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground tabular-nums" aria-hidden>
           {index + 1}

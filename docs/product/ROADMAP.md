@@ -10,6 +10,7 @@ The roadmap is deliberately short on features. The biggest unknown is whether th
 | **1.0** (20 Oct 2026) | The core loop works end to end without other software | Squad, tactics editor, fixtures, lineup, ordered plan with private notes, frozen briefing, presenter, phone link, PDF, demo sandboxes |
 | **1.1** (20 Oct 2026) | Every player can find their job | Squad on the pitch with fit, FM-style roles and duties, set pieces, sub plan with fair minutes, Find me |
 | **1.2** (27 Oct 2026) | A new captain gets to a first briefing faster | Team home with setup checklist, paste a squad, one plan status, sticky publish, share to team chat, *Find your job* prompt ([UX audit](../design/UX-AUDIT.md)) |
+| **1.3** (7 Dec 2026) | It looks and works like a real app | Sidebar and phone tab bar, matchday visual system, nine-board demo playbook, labelled editor tools, plan step bar, new landing page |
 
 ## Next: pilot readiness and learning (target: the next 4 weeks)
 | Item | Why | Done when |

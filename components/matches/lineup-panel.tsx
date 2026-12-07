@@ -114,7 +114,7 @@ export function LineupPanel({
   const occupant = (slot: number) => entries.find((e) => e.role === "starter" && e.slot === slot);
 
   return (
-    <section aria-labelledby="lineup-heading" className="rounded-2xl border bg-card p-4">
+    <section aria-labelledby="lineup-heading" className="surface p-4">
       <div className="mb-3 flex items-baseline justify-between gap-2">
         <h2 id="lineup-heading" className="font-semibold">
           Lineup

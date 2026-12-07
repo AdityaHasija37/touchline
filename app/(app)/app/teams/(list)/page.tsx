@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Plus, Users } from "lucide-react";
 import { EmptyState } from "@/components/app/empty-state";
 import { PageHeader } from "@/components/app/page-header";
@@ -7,7 +8,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatLabel } from "@/lib/domain/format";
 import { listTeams } from "@/lib/db/teams";
 import { requireUser } from "@/lib/auth/session";
-import { DemoTour } from "@/components/app/demo-tour";
 import { nextMatches, type MatchSummary } from "@/lib/db/matches";
 import { PlanStatusChip } from "@/components/matches/plan-status-chip";
 import { planStatus } from "@/lib/domain/plan-status";
@@ -16,9 +16,10 @@ export const metadata: Metadata = { title: "Your teams · Touchline" };
 
 const statusOf = (m: MatchSummary) => planStatus({ format: m.format, starters: m.starters, includedSections: m.includedSections, live: m.live });
 
-export default async function TeamsPage() {
-  const user = await requireUser();
-  const teams = await listTeams();
+export default async function TeamsPage({ searchParams }: PageProps<"/app/teams">) {
+  const [user, teams, params] = await Promise.all([requireUser(), listTeams(), searchParams]);
+  // A new demo visitor goes straight to the team, where the tour is.
+  if (user.isDemo && params.welcome === "demo" && teams.length === 1) redirect(`/app/teams/${teams[0].id}?welcome=demo`);
   const next = await nextMatches(teams.map((t) => t.id));
 
   if (teams.length === 0) {
@@ -41,8 +42,8 @@ export default async function TeamsPage() {
 
   return (
     <>
-      {user.isDemo && teams[0] && <DemoTour teamId={teams[0].id} matchId={next[teams[0].id]?.id} />}
       <PageHeader
+        eyebrow="Touchline"
         title="Your teams"
         actions={
           <Link href="/app/teams/new" className={buttonVariants()}>
@@ -55,7 +56,7 @@ export default async function TeamsPage() {
           <li key={t.id} className="min-w-0">
             <Link
               href={`/app/teams/${t.id}`}
-              className="group flex h-full flex-col rounded-2xl border bg-card p-5 shadow-xs transition hover:border-primary/40 hover:shadow-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="group flex h-full flex-col surface p-5 shadow-xs transition hover:border-primary/40 hover:shadow-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
               <div className="flex items-center gap-3">
                 <span aria-hidden className="size-9 shrink-0 rounded-lg ring-1 ring-black/10" style={{ backgroundColor: t.primaryColor }} />

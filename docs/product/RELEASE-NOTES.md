@@ -1,5 +1,23 @@
 # Release notes
 
+## 1.3: a genuine app · 7 Dec 2026
+A design release. The features were right, but the product still read like a project: a generic component-library look, a big team header and tab row repeated on every page, unlabelled editor tools and a demo with a single tactic.
+
+**New**
+- **Matchday look.** A chalk-white app with pitch-green ink, a condensed display face for titles and scores, and white cards with soft shadows. The landing page, sign-in and every app screen share it.
+- **App shell.** A sidebar on laptops (team, Home, Squad, Tactics, Matches, Settings, account) and a bottom tab bar on phones replace the repeated team header and tabs. The editor, match plan and publish pages stay inside the right section.
+- **A real demo playbook.** The demo team now has nine boards: a 3-2-1 base shape, the 2-3-1 press, build-up from the keeper, a three-pass counter, a low block when leading, goal kicks, attacking and defending corners, and a kick-off routine. Saturday's plan has two of them attached.
+- **Library filters.** Filter tactics by shape, attacking, defending or set piece. Cards show the pitch, the board's note and what's on it.
+- **Plan step bar.** Lineup, set pieces, subs and briefing, each with its status, stay pinned above the plan, with a *Publish* shortcut.
+
+**Improved**
+- **Tactics editor:** every tool has a label and its shortcut; a hint on the pitch says what the current tool does; the object list shows a colour key instead of raw coordinates, and exact positions sit under *Exact position*.
+- **Team home** leads with a matchday card: opponent, kickoff countdown and lineup, briefing and sharing progress.
+- **Landing page** rebuilt around the product, with new screenshots of the 1.3 app.
+- Demo visitors land on the team home with the tour, not on a list of one team.
+
+**Quality:** 134 unit tests (adds the playbook test: every demo board passes the board schema and links all seven starters), 54/54 end-to-end tests, axe WCAG 2.2 AA checks on 19 screens. No database migration.
+
 ## 1.2: from first visit to first briefing · 27 Oct 2026
 A release about the journey rather than features, driven by a full [UX audit](../design/UX-AUDIT.md) of 38 screens.
 

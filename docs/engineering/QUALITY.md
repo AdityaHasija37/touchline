@@ -1,11 +1,11 @@
 # Quality and testing
 
-*What's tested, how, and what isn't yet.* · Updated 27 Oct 2026 · Detailed per-requirement evidence: [traceability matrix](../TRACEABILITY.md)
+*What's tested, how, and what isn't yet.* · Updated 7 Dec 2026 · Detailed per-requirement evidence: [traceability matrix](../TRACEABILITY.md)
 
-## The numbers (release 1.2, all run on 27 Oct 2026)
+## The numbers (release 1.3, all run on 7 Dec 2026)
 | Layer | Tool | Count | What it proves |
 |---|---|---|---|
-| Unit | Vitest | **124 tests**, 15 files | Pure rules: board ops and undo, formations, roles and fit, minutes maths, pitch slotting, snapshot allowlist and keys, slide order, squad-paste parsing, PDF parity and Unicode names |
+| Unit | Vitest | **134 tests**, 16 files | Pure rules: board ops and undo, formations, the demo playbook, roles and fit, minutes maths, pitch slotting, snapshot allowlist and keys, slide order, squad-paste parsing, PDF parity and Unicode names |
 | Database | pgTAP | **133 assertions**, 9 files | RLS allow/deny for anonymous, owner and other user on every table; constraints; atomic lineup saves; revocation; rate limit; analytics allowlist |
 | End to end | Playwright | **54 tests** | Real journeys in a browser, including email confirmation via a local mail catcher, publish → player link → PDF, the demo sandbox, and the 1.2 first-run flow |
 | Accessibility | axe-core (in E2E) | 19 screens and states | No serious or critical WCAG 2.2 AA violations |

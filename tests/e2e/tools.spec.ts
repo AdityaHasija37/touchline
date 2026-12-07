@@ -56,6 +56,7 @@ test("arrows: styles, endpoint handles, numeric edits, move", async ({ page }) =
 
   // Inspector: change style and exact endpoint.
   await page.getByRole("radio", { name: "Pass (solid)" }).check();
+  await page.getByText("Exact position").click();
   await page.getByLabel("Start x").fill("25");
   await page.getByLabel("Start x").press("Enter");
   expect(await geom(page, /Arrow \(pass\)/)).toMatchObject({ style: "pass", from: { x: 25, y: 80 } });
@@ -81,6 +82,7 @@ test("zones: draw, label, colour, resize by handle, resize numerically", async (
   expect(z).toMatchObject({ x: 20, y: 10 });
   expect(Math.abs((z.w as number) - 50)).toBeLessThanOrEqual(0.5);
 
+  await page.getByText("Exact position").click();
   await page.getByLabel("Height").fill("15");
   await page.getByLabel("Height").press("Enter");
   expect((await geom(page, /^Zone/)).h).toBe(15);

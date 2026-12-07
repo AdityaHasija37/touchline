@@ -100,6 +100,9 @@ export function PlanEditor({
     });
 
   const { date, time } = toZonedParts(match.kickoffAt, match.kickoffTz);
+  const starters = lineup.filter((e) => e.role === "starter").length;
+  const included = sections.filter((s) => s.includeInBriefing).length;
+  const setPiecesDone = Boolean(plan.setPieces && Object.values(plan.setPieces).some((v) => (Array.isArray(v) ? v.length > 0 : Boolean(v))));
 
   return (
     // Grid children get min-w-0 so long names truncate instead of widening the page.
@@ -116,7 +119,7 @@ export function PlanEditor({
         </nav>
         <div className="mt-1 flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">vs {match.opponentName}</h1>
+            <h1 className="truncate text-[2.25rem] leading-[1.05] uppercase sm:text-[2.75rem]">vs {match.opponentName}</h1>
             <p className="text-muted-foreground">
               {match.kickoffLabel} · {formatLabel(match.format)}
             </p>
@@ -147,17 +150,50 @@ export function PlanEditor({
         </div>
       </header>
 
+      <nav aria-label="Plan steps" className="z-20 -mx-4 overflow-x-auto lg:sticky border-y bg-background/90 px-4 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-1.5 lg:top-3 lg:shadow-[var(--shadow-card)]">
+        <ol className="flex min-w-max items-center gap-1 py-1.5">
+          {[
+            { href: "#plan-lineup", label: "Lineup", done: starters >= match.format, note: `${Math.min(starters, match.format)}/${match.format}` },
+            { href: "#plan-set-pieces", label: "Set pieces", done: setPiecesDone, note: setPiecesDone ? "Takers set" : "Optional" },
+            { href: "#plan-subs", label: "Subs", done: subPlan.subs.length > 0, note: subPlan.subs.length ? `${subPlan.subs.length} planned` : "Optional" },
+            { href: "#plan-briefing", label: "Briefing", done: included > 0, note: `${included} section${included === 1 ? "" : "s"}` },
+          ].map((st, i) => (
+            <li key={st.href} className="flex items-center gap-1">
+              {i > 0 && <span aria-hidden className="h-px w-3 bg-border sm:w-5" />}
+              <a href={st.href} className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
+                <span
+                  className={st.done ? "grid size-5 place-items-center rounded-full bg-primary text-primary-foreground" : "grid size-5 place-items-center rounded-full text-[11px] font-semibold ring-1 ring-border"}
+                >
+                  {st.done ? <CheckCircle2 className="size-3.5" aria-hidden /> : i + 1}
+                </span>
+                <span className="font-medium">{st.label}</span>
+                <span className="text-xs text-muted-foreground">{st.note}</span>
+              </a>
+            </li>
+          ))}
+          <li className="ml-auto hidden pl-3 sm:block">
+            <Link href={`/app/plans/${plan.id}/publish`} className={buttonVariants({ size: "sm" })} tabIndex={-1} aria-hidden>
+              Publish
+            </Link>
+          </li>
+        </ol>
+      </nav>
+
       <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)_17rem]">
-        <div className="min-w-0">
+        <div id="plan-lineup" className="min-w-0 scroll-mt-32">
           <LineupPanel planId={plan.id} format={match.format} players={players} initial={lineup} initialFormationId={plan.formationId} onChange={setLineup} />
         </div>
 
         <div className="grid min-w-0 content-start gap-4">
           <Objective planId={plan.id} initial={plan.objective ?? ""} />
+          <div id="plan-set-pieces" className="scroll-mt-32">
           <SetPiecesPanel planId={plan.id} initial={plan.setPieces} lineup={lineup} players={players} />
+          </div>
+          <div id="plan-subs" className="scroll-mt-32">
           <SubPlanPanel planId={plan.id} format={match.format} initial={plan.subPlan} lineup={lineup} players={players} onChange={setSubPlan} />
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-semibold">Briefing sections</h2>
+          </div>
+          <div id="plan-briefing" className="flex scroll-mt-32 items-center justify-between gap-2 pt-2">
+            <h2 className="section-title">Briefing sections</h2>
             <span className="text-sm text-muted-foreground">Shown to players in this order</span>
           </div>
           {sections.length === 0 ? (
@@ -186,7 +222,7 @@ export function PlanEditor({
         </div>
 
         <aside aria-labelledby="ready-heading" className="grid min-w-0 content-start gap-4 lg:sticky lg:top-6 lg:self-start">
-          <section className="rounded-2xl border bg-card p-4">
+          <section className="surface p-4">
             <h2 id="ready-heading" className="mb-3 font-semibold">
               Ready to publish?
             </h2>
@@ -211,7 +247,7 @@ export function PlanEditor({
               {blocking.length ? "You can preview now. Fix the required items above to publish. Your draft is saved either way." : "Ready to publish."}
             </p>
           </section>
-          <section className="flex gap-2 rounded-2xl border bg-card p-4 text-sm text-muted-foreground">
+          <section className="flex gap-2 surface p-4 text-sm text-muted-foreground">
             <ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden />
             <p>Plans are private. Players only ever see sections you include, never private notes or your full squad list.</p>
           </section>
@@ -219,7 +255,7 @@ export function PlanEditor({
       </div>
 
       {/* UX-04: on phones the checklist sits far below the fold, so keep its verdict and the next step in reach. */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden" data-testid="plan-action-bar">
+      <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t bg-background/95 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden" data-testid="plan-action-bar">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <p className="min-w-0 flex-1 text-sm">
             {blocking.length ? (
@@ -330,7 +366,7 @@ function Objective({ planId, initial }: { planId: string; initial: string }) {
   const [saved, setSaved] = useState(initial);
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   return (
-    <section className="rounded-2xl border bg-card p-4">
+    <section className="surface p-4">
       <div className="mb-1.5 flex items-baseline justify-between">
         <Label htmlFor="objective">Match objective</Label>
         <span className="text-xs text-muted-foreground" aria-live="polite" data-testid="objective-status">

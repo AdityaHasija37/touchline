@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, LayoutTemplate, Link2, Users } from "lucide-react";
+import { DemoTour } from "@/components/app/demo-tour";
 import { GettingStarted } from "@/components/app/getting-started";
+import { PageHeader } from "@/components/app/page-header";
+import { requireUser } from "@/lib/auth/session";
+import { formatLabel } from "@/lib/domain/format";
 import { NextMatchCard } from "@/components/matches/next-match-card";
 import { teamOverview } from "@/lib/db/overview";
 import { getTeam, listPlayers } from "@/lib/db/teams";
@@ -18,8 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/app/teams/[teamId
  */
 export default async function TeamOverviewPage({ params }: PageProps<"/app/teams/[teamId]">) {
   const { teamId } = await params;
-  const team = await getTeam(teamId);
-  const players = await listPlayers(teamId);
+  const [team, players, user] = await Promise.all([getTeam(teamId), listPlayers(teamId), requireUser()]);
   const active = players.filter((p) => !p.archivedAt).length;
   const { next, steps, counts } = await teamOverview(team, active);
   const base = `/app/teams/${team.id}`;
@@ -32,6 +35,9 @@ export default async function TeamOverviewPage({ params }: PageProps<"/app/teams
   ];
 
   return (
+    <>
+    <PageHeader eyebrow={`Team home · ${formatLabel(team.matchFormat)}`} title={team.name} />
+    {user.isDemo && <DemoTour teamId={team.id} matchId={next?.id} />}
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="grid min-w-0 content-start gap-6">
         <NextMatchCard match={next} teamId={team.id} />
@@ -42,12 +48,14 @@ export default async function TeamOverviewPage({ params }: PageProps<"/app/teams
           <Link
             key={s.label}
             href={s.href}
-            className="group flex items-center gap-4 rounded-2xl border bg-card p-4 transition hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+            className="group surface flex items-center gap-4 p-4 transition hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
           >
-            <s.icon className="size-5 shrink-0 text-primary" aria-hidden />
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary">
+              <s.icon className="size-5" aria-hidden />
+            </span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm text-muted-foreground">{s.label}</span>
-              <span className="block text-2xl font-semibold tabular-nums">{s.value}</span>
+              <span className="scoreline block text-3xl">{s.value}</span>
               <span className="block truncate text-xs text-muted-foreground">{s.note}</span>
             </span>
             <ChevronRight className="size-4 text-muted-foreground group-hover:text-foreground" aria-hidden />
@@ -55,5 +63,6 @@ export default async function TeamOverviewPage({ params }: PageProps<"/app/teams
         ))}
       </aside>
     </div>
+    </>
   );
 }

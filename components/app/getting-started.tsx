@@ -12,7 +12,7 @@ export function GettingStarted({ steps, className }: { steps: SetupStep[]; class
   if (done === steps.length) return null;
   const nextId = steps.find((s) => !s.done)?.id;
   return (
-    <section aria-labelledby="setup-heading" className={cn("rounded-2xl border bg-card p-5", className)}>
+    <section aria-labelledby="setup-heading" className={cn("surface p-5", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="setup-heading" className="font-semibold">
           Get to your first briefing

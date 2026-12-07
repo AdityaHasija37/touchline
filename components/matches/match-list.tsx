@@ -72,7 +72,7 @@ function FixtureGroup({ title, matches, empty }: { title: string; matches: Match
               <li key={m.id} className="min-w-0">
                 <Link
                   href={`/app/matches/${m.id}/plan`}
-                  className="flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-xs transition hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-2 surface p-4 shadow-xs transition hover:border-primary/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold">vs {m.opponentName}</p>

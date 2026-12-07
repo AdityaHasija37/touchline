@@ -2,9 +2,9 @@
 
 | Version | Status | Owner | Last updated | Related |
 |---|---|---|---|---|
-| **2.0** | Live (release 1.2). Pilot not started | Aditya Hasija, product | 27 Oct 2026 | [PR-FAQ](PRFAQ.md) · [Metrics](METRICS.md) · [Roadmap](ROADMAP.md) · [UX spec](../design/UX-SPEC.md) · [Architecture](../engineering/ARCHITECTURE.md) · [Decisions](../DECISIONS.md) |
+| **2.1** | Live (release 1.3). Pilot not started | Aditya Hasija, product | 7 Dec 2026 | [PR-FAQ](PRFAQ.md) · [Metrics](METRICS.md) · [Roadmap](ROADMAP.md) · [UX spec](../design/UX-SPEC.md) · [Architecture](../engineering/ARCHITECTURE.md) · [Decisions](../DECISIONS.md) |
 
-> **TL;DR.** Grassroots football captains plan matches across a group chat, a whiteboard photo and their own memory, so players turn up with different versions of the plan. Touchline joins the pieces: a squad you enter once flows into this week's lineup, your tactics are reusable, and the whole plan becomes one frozen briefing that players open on their phones, where **each player can find their own job**. Three releases are live. The problem is still a hypothesis: no interviews or pilot yet. That's the next step, and this document says how we'll know.
+> **TL;DR.** Grassroots football captains plan matches across a group chat, a whiteboard photo and their own memory, so players turn up with different versions of the plan. Touchline joins the pieces: a squad you enter once flows into this week's lineup, your tactics are reusable, and the whole plan becomes one frozen briefing that players open on their phones, where **each player can find their own job**. Four releases are live. The problem is still a hypothesis: no interviews or pilot yet. That's the next step, and this document says how we'll know.
 
 ---
 
@@ -145,6 +145,7 @@ timeline
   17 Oct 2026 : Spec pack v0.9
   20 Oct 2026 : 1.0 MVP deployed with demo sandboxes : 1.1 Matchday detail
   27 Oct 2026 : 1.2 First-run journey from the UX audit
+  7 Dec 2026 : 1.3 Matchday UI and demo playbook
   Next : Discovery interviews : Pilot with 3 to 5 teams
 ```
 **Launch gate for a real pilot** (unchanged from v0.9): one end-to-end automated path ✅; zero critical security findings 🟡 (self-assessed, no independent review); slide/PDF parity ✅ (order and text automated, visuals by eye); accessibility smoke ✅ (automated); laptop + **real phone** rehearsal 🟡 (phone emulated only); **three pilot captains complete the task unassisted ❌**. Details: [release assessment](../RELEASE-ASSESSMENT.md).
@@ -171,4 +172,4 @@ Resolved decisions D-01 to D-08 and DEC-01 to DEC-66 are in the [decision regist
 ## Appendix
 **Glossary.** *Briefing*: the published, frozen version of a match plan. *Section*: one slide-sized part of a plan (board, notes or reminders). *Role / duty*: what a player does and how far they push (FM convention). *Snapshot key*: a per-briefing pseudonym (`p1`…) used instead of a player id.
 
-**Changelog.** v0.9 (17 Oct) original proposal, now in the [archive](../archive/spec-pack/01_Touchline_PRD.md). v1.1 (20 Oct) added §5.1 matchday detail. **v2.0 (27 Oct)** rewritten as a living PRD: consolidates releases 1.0–1.2, adds confidence levels, goal G6, release 1.2 requirements, the risk table and open questions Q-06 to Q-09.
+**Changelog.** v0.9 (17 Oct) original proposal, now in the [archive](../archive/spec-pack/01_Touchline_PRD.md). v1.1 (20 Oct) added §5.1 matchday detail. **v2.0 (27 Oct)** rewritten as a living PRD: consolidates releases 1.0–1.2, adds confidence levels, goal G6, release 1.2 requirements, the risk table and open questions Q-06 to Q-09. **v2.1 (7 Dec)** release 1.3: app shell, visual system, demo playbook, editor and plan clarity (DEC-67 to DEC-71); no requirement changes.

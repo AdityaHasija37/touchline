@@ -14,7 +14,7 @@ export default function NewTeamPage() {
         title="Create a team"
         description="You can change any of this later."
       />
-      <div className="rounded-2xl border bg-card p-5 sm:p-8">
+      <div className="surface p-5 sm:p-8">
         <TeamForm action={createTeam} submitLabel="Create team" pendingLabel="Creating…" />
       </div>
     </>

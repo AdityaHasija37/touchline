@@ -47,7 +47,7 @@ test("full journey J01 → J02 → J03", async ({ page, browser }) => {
   await page.keyboard.press("ControlOrMeta+s");
   await expectSaved(page);
   const moved = await objectPos(page, /^Player ST/);
-  await page.getByRole("link", { name: "Tactics" }).click();
+  await page.getByRole("navigation", { name: "Team sections" }).getByRole("link", { name: "Tactics" }).click();
   await expect(page.getByRole("article").filter({ hasText: "Journey shape" })).toBeVisible();
 
   // J02: fixture, lineup, attach tactic, objective, preview

@@ -69,7 +69,9 @@ test.describe("TEAM-01 / TEAM-02 team and squad", () => {
     await page.getByLabel("Team name").fill("Temp Eleven FC");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByText("Team details saved.")).toBeVisible();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Temp Eleven FC");
+    // The new name shows in the page header and the sidebar.
+    await expect(page.getByRole("main")).toContainText("Temp Eleven FC");
+    await expect(page.getByRole("complementary").first()).toContainText("Temp Eleven FC");
 
     await page.getByRole("button", { name: "Delete team…" }).click();
     const dialog = page.getByRole("dialog");

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RememberTeam } from "@/components/app/active-team";
 import { PublishPanel } from "@/components/publish/publish-panel";
 import { loadPlanForPublishing } from "@/lib/db/publications";
 import { buildSlides } from "@/lib/domain/slides";
@@ -12,6 +13,8 @@ export default async function PublishPage({ params }: PageProps<"/app/plans/[pla
   const draftSnap = draft(new Date(0).toISOString());
   const changed = publication ? snapshotFingerprint(publication.snapshot) !== snapshotFingerprint(draftSnap) : false;
   return (
+    <>
+    <RememberTeam id={team.id} />
     <PublishPanel
       planId={planId}
       matchId={view.match.id}
@@ -24,5 +27,6 @@ export default async function PublishPage({ params }: PageProps<"/app/plans/[pla
       readiness={readiness}
       publication={publication ? { publishedAt: publication.publishedAt, slideCount: publication.slideCount, changed } : null}
     />
+    </>
   );
 }

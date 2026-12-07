@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <Link href="/" className="rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
         <Logo />
       </Link>
-      <h1 className="mt-8 text-3xl font-semibold tracking-tight">Privacy</h1>
+      <h1 className="mt-8 text-5xl uppercase">Privacy</h1>
       <p className="mt-2 text-muted-foreground">How Touchline handles your team&apos;s information, in plain language.</p>
 
       <div className="mt-8 grid gap-6 text-[15px] leading-relaxed [&_h2]:mb-1 [&_h2]:text-lg [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc">

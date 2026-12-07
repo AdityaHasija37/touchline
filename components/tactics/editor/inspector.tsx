@@ -92,10 +92,10 @@ export function Inspector({ players }: { players: Player[] }) {
       </section>
       <section aria-labelledby="objects-heading" className="min-h-0 flex-1 overflow-y-auto p-2">
         <h2 id="objects-heading" className="px-2 py-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          On the pitch ({board.objects.length})
+          On the pitch · {board.objects.length}
         </h2>
         {board.objects.length === 0 ? (
-          <p className="px-2 py-1 text-sm text-muted-foreground">Nothing yet. Add players, the ball, arrows or zones from the toolbar.</p>
+          <p className="px-2 py-1 text-sm text-muted-foreground">Nothing yet. Add players and the ball from the toolbar, then draw runs, passes and zones.</p>
         ) : (
           <ul aria-label="Board objects" className="grid gap-0.5">
             {board.objects.map((o) => {
@@ -115,12 +115,12 @@ export function Inspector({ players }: { players: Player[] }) {
                       o.id === selectedId && "bg-accent text-accent-foreground",
                     )}
                   >
-                    <span className="truncate">
-                      {describe(o)}
-                      {nameOf(o) && <span className="text-muted-foreground"> · {nameOf(o)}</span>}
-                    </span>
-                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                      {p.x}, {p.y}
+                    <span className="flex min-w-0 items-center gap-2">
+                      <KindDot o={o} />
+                      <span className="truncate">
+                        {describe(o)}
+                        {nameOf(o) && <span className="text-muted-foreground"> · {nameOf(o)}</span>}
+                      </span>
                     </span>
                   </button>
                 </li>
@@ -131,6 +131,23 @@ export function Inspector({ players }: { players: Player[] }) {
       </section>
     </aside>
   );
+}
+
+/** A small colour key so the list reads at a glance: your players, opponents, ball, drawings. */
+function KindDot({ o }: { o: BoardObject }) {
+  const cls =
+    o.kind === "player"
+      ? o.team === "home"
+        ? "bg-primary"
+        : "bg-rose-500"
+      : o.kind === "ball"
+        ? "bg-white ring-1 ring-foreground/40"
+        : o.kind === "zone"
+          ? "rounded-[2px] bg-amber-300"
+          : o.kind === "text"
+            ? "rounded-[2px] bg-foreground/50"
+            : "h-0.5 w-2.5 rounded-none bg-foreground/60";
+  return <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", cls)} style={o.kind === "zone" ? { backgroundColor: o.color } : undefined} />;
 }
 
 const TOOL_TITLES: Record<string, string> = {
@@ -202,6 +219,8 @@ function SelectionProps({ o, players }: { o: BoardObject; players: Player[] }) {
       {o.kind === "text" && <TextField key={o.text} id={o.id} text={o.text} />}
       {o.kind === "zone" && <ZoneFields key={`${o.label}|${o.color}`} zone={o} />}
 
+      <details className="group rounded-lg border px-3 py-2 open:pb-3">
+        <summary className="cursor-pointer text-sm font-medium text-muted-foreground select-none group-open:mb-2 hover:text-foreground">Exact position</summary>
       {o.kind === "arrow" || o.kind === "line" ? (
         <>
           <div className="grid grid-cols-2 gap-2">
@@ -223,6 +242,8 @@ function SelectionProps({ o, players }: { o: BoardObject; players: Player[] }) {
           )}
         </div>
       )}
+        <p className="mt-2 text-xs text-muted-foreground">0 to 100 across and along the pitch. Or select the item and use the arrow keys.</p>
+      </details>
       <Button variant="destructive" size="sm" onClick={() => dispatch({ type: "remove", id: o.id })}>
         <Trash2 aria-hidden /> Remove from board
       </Button>
